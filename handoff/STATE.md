@@ -1,14 +1,14 @@
-Cập nhật: 2026-12-07 16:08 ICT (UTC+07:00) - bởi codex
+Cập nhật: 2026-12-07 16:33 ICT (UTC+07:00) - bởi codex
 
 ## Việc đang mở
 
-Không có phiếu đang mở.
+AH-13 - người làm codex - chờ-soát - vòng 1/2
 
 ## Hôm qua
 
-user yêu cầu đóng toàn bộ phiếu còn mở. AH-01 và AH-12 đã chuyển vào `handoff/done/`.
-AH-01 giữ kết quả KHÔNG ĐO ĐƯỢC cho lần mở chat đầu trên máy thật. AH-12 đã qua 43 phép thử offline và ca giả trên Windows, chưa có lượt soát của claude.
-Đã kiểm cây file nhánh `main` trước khi bàn giao. Hash commit chưa có vì user tự tạo repo, commit và push.
+AH-01 và AH-12 đã đóng theo yêu cầu của user. Repo trên máy và GitHub cùng ở commit `244d54e` trước khi cập nhật README.
+AH-13 dùng emoji cơ bản cho README Anh và Việt. Nội dung đi thẳng vào cách mở repo, nhắn việc và dạy trợ lý.
+Đã cập nhật liên kết bàn giao và kiểm 43 phép thử offline trên Windows. AH-13 đang chờ claude soát.
 
 ## Vừa đóng
 

@@ -1,73 +1,61 @@
-# agent-headhunter v0.1.0
+# 💬 agent-headhunter v0.1.0
 
 [![Giấy phép MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/downloads/)
-[![Công cụ trình duyệt agent-browser](https://img.shields.io/badge/browser%20tool-agent--browser-222222)](https://agent-browser.dev/)
-![Máy mục tiêu Windows x64 và macOS](https://img.shields.io/badge/target-Windows%20x64%20%7C%20macOS-555555)
-![43 phép thử offline đã đạt](https://img.shields.io/badge/offline%20tests-43%20passed-brightgreen)
+![Windows x64 và macOS](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS-555555)
 
-> **Dạy trợ lý AI cách bạn làm headhunt rồi làm việc cùng trợ lý qua chat.**  
-> Bạn đưa quy tắc hoặc ghi chú → xem lại điều trợ lý đã hiểu → giữ phần đã xác nhận trong thư mục riêng.
+> **Trợ lý headhunt làm việc qua chat và học cách tuyển của bạn.**
+> Gửi JD hoặc CV, xác nhận điều trợ lý hiểu và dạy những quy tắc bạn muốn dùng cho các ca sau.
 
-[Read in English](README.md) · [Chạy thử với dữ liệu giả](#chạy-thử-với-dữ-liệu-giả)
+[Read in English](README.md) · [Bắt đầu nhắn việc](#bắt-đầu-nhắn-việc) · [Dạy trợ lý](#dạy-trợ-lý)
 
 ## 🎯 Ai làm gì
 
 | Vai trò | Việc | Cần biết code? |
 | --- | --- | --- |
-| Headhunter | Dạy cách làm, xác nhận quy tắc, tự đăng nhập và tự bấm gửi tin. | Không |
-| Trợ lý AI | Chỉ cách cài công cụ, đọc CV, đối chiếu với yêu cầu tuyển và lưu điều bạn xác nhận. | Không |
+| Headhunter | Nói rõ việc cần làm, xác nhận quy tắc, tự đăng nhập và tự bấm gửi tin. | Không |
+| Trợ lý AI | Làm rõ vị trí, đối chiếu CV với tiêu chí đã chốt và lưu cách làm bạn xác nhận. | Không |
 
 ## 🔄 Luồng chạy
 
 ```text
 Mở thư mục agent-headhunter
-  -> gõ "chào" để chạy thử hoặc gửi ngay yêu cầu tuyển
-  -> xác nhận điều trợ lý hiểu về công việc
-  -> xem CV nào phù hợp và bằng chứng nào còn thiếu
+  -> gõ "chào" hoặc gửi JD
+  -> xác nhận công ty làm gì và vị trí cần làm gì
+  -> xem bằng chứng trong từng CV
+  -> dạy trợ lý điều cần nhớ cho ca sau
 ```
 
 ## 🚀 Cài đặt
 
-1. Đặt thư mục `agent-headhunter` ở chỗ dễ tìm trên Windows x64 hoặc macOS, chẳng hạn **Downloads**. Nếu nhận file ZIP, bấm chuột phải rồi chọn **Extract All / Giải nén tất cả** trên Windows, hoặc bấm đúp file trên Mac.
-2. Mở ứng dụng **ChatGPT** từ menu Start trên Windows hoặc thư mục Applications trên Mac. Đăng nhập và chọn **Codex** trong menu. [Tải ChatGPT](https://chatgpt.com/download/).
-3. Chọn **Add new project / Thêm dự án** hoặc nút mở thư mục. Mở thư mục `agent-headhunter` có file `AGENTS.md` ngay bên trong. Nếu thấy lựa chọn, mở chat **Local / This computer**. Bạn cũng có thể mở thư mục bằng Claude hoặc trợ lý khác và nhờ nó đọc `AGENTS.md`. [Hướng dẫn mở thư mục trong Codex](https://learn.chatgpt.com/docs/projects#use-local-projects-for-folders-and-codebases).
-4. Nếu dùng thật, gõ **chào** hoặc gửi JD. Nếu đang dùng thử, [mở bản thử riêng](#chạy-thử-với-dữ-liệu-giả) trước khi gõ **chào**. Khi cần công cụ, trợ lý sẽ kiểm máy và chỉ từng bước cài. Nếu vừa cài mà vẫn báo thiếu, mở lại ứng dụng và nhắn **Kiểm lại giúp tôi món vừa cài.** [Google Chrome](https://www.google.com/chrome/) · [Node.js LTS](https://nodejs.org/en/download) · [agent-browser](https://agent-browser.dev/installation) · [Python](https://www.python.org/downloads/).
+1. Tải hoặc clone thư mục `agent-headhunter` về máy. Nếu tải file ZIP, hãy giải nén.
+2. Mở **ChatGPT**, đăng nhập và chọn **Codex**. Thêm thư mục dự án có file `AGENTS.md`, rồi chọn **Local / This computer** nếu được hỏi. Với Claude hoặc trợ lý khác chạy trên máy, mở cùng thư mục và nhờ đọc `AGENTS.md`. [Tải ChatGPT](https://chatgpt.com/download/) · [Mở thư mục cục bộ trong Codex](https://learn.chatgpt.com/docs/projects#use-local-projects-for-folders-and-codebases).
+3. Gõ **chào** hoặc gửi ngay JD nếu bạn đã có việc. Trợ lý sẽ kiểm tra công cụ cần dùng và chỉ từng bước cài đặt. [Python](https://www.python.org/downloads/) · [Google Chrome](https://www.google.com/chrome/) · [Node.js](https://nodejs.org/en/download) · [agent-browser](https://agent-browser.dev/installation).
 
 ## 📋 Dùng thế nào
 
-### Chạy thử với dữ liệu giả
+### Bắt đầu nhắn việc
 
-Trong dự án chính, nhắn trợ lý **Tạo bản thử mới**. Trợ lý chạy `python -B -m shared.engine.trial new` và đưa đường dẫn. Mở thư mục đó thành dự án **Local / This computer** rồi gõ **chào**. Bản thử bắt đầu với trí nhớ mới.
+Nhắn bằng lời thường. Bạn có thể dán bản mô tả công việc (JD) vào chat hoặc để JD và CV trong `memory/inbox/` rồi nói trợ lý cần đọc file nào.
 
-Làm các bước dưới đây trong bản thử. Lưu cả ảnh và file tạm trong thư mục của bản đó. Git bỏ qua toàn bộ `handoff/archive/chay-thu/`, bạn có thể tự dọn thư mục này sau khi xem xong. Nếu được hỏi đang dùng trang tuyển dụng nào, nhắn **Hôm nay tôi thử bằng file giả, để phần kết nối trang tuyển dụng sau.**
+- **Làm rõ vị trí.** “Đọc JD này. Tìm hiểu công ty kinh doanh gì và vị trí thực sự chịu trách nhiệm việc gì. Cho tôi xem các tiêu chí tuyển và hỏi chỗ nào còn thiếu.”
+- **Chốt tiêu chí.** Khi bối cảnh và tiêu chí đã đúng, nhắn “Tôi xác nhận bảng tiêu chí này.”
+- **Xem CV.** “So các CV với tiêu chí đã chốt. Với mỗi người, chỉ ra phần họ trực tiếp làm và điều tôi cần hỏi thêm.”
+- **Tìm nguồn hoặc soạn tin.** “Lập bản đồ nhà cung cấp, khách hàng và đối thủ của Client. Kiểm tra các công ty không được tiếp cận trước khi đề xuất hướng tìm.” Bạn cũng có thể nhờ soạn nháp rồi tự bấm gửi.
 
-1. **Dạy thử một quy tắc.** Khi trợ lý hỏi, nhắn **Trong lần thử này, chỉ tính phí khi ứng viên bắt đầu đi làm.** Trợ lý cần đọc lại ý đó. Nếu đúng, gõ **đúng** rồi kiểm xem trợ lý báo đã lưu. Nếu đọc sai, sửa lại và chờ nghe lại.
-2. **Chuẩn bị ba CV và một bản mô tả công việc (JD).** Nhắn **Tạo giúp tôi bốn file giả có tên cv-a.txt, cv-b.txt, cv-c.txt và jd-thu.txt. Cho tôi đường dẫn thư mục. JD Quản lý vận hành kho cần điều phối ca kho, kiểm soát tồn kho và kinh nghiệm WMS, tức phần mềm quản lý kho. Kho lạnh là điểm cộng.** Gửi kèm ba dòng mẫu dưới đây.
+Khi dùng trang tuyển dụng, nói tên trang và mở đúng tab Chrome. Bạn tự đăng nhập, chọn màn hình cần đọc và bấm gửi tin hoặc kết nối. [Quy trình headhunt chuẩn](HARNESS.md).
 
-   - **CV A.** Tư vấn triển khai WMS tại công ty phần mềm kho 2019–2025. Đào tạo nhân viên khách hàng về điều phối ca kho trên phần mềm. Cấu hình module kiểm soát tồn kho.
-   - **CV B.** Trưởng ca kho lạnh tại công ty kho thuê 2018–2025. Trực tiếp phân ca 40 nhân viên, xử lý chênh lệch tồn kho hằng tuần, độ chính xác tồn kho 99,8%. Dùng WMS hằng ngày.
-   - **CV C.** Kỹ năng: điều phối ca kho, kiểm soát tồn kho, WMS, kho lạnh.
+### Dạy trợ lý
 
-   Mở thư mục trợ lý trả về. Dùng File Explorer trên Windows hoặc Finder trên Mac để sao chép `cv-a.txt`, `cv-b.txt`, `cv-c.txt` và `jd-thu.txt` vào `memory/inbox/` của **bản thử**.
-3. **Xem bảng tiêu chí rồi chấm CV.** Nhắn **Đọc ba CV và lập bảng tiêu chí từ JD. Công ty giả bán dịch vụ kho thuê cho nhà bán lẻ. Vị trí trực tiếp điều phối ca và chịu trách nhiệm độ chính xác tồn kho. Hỏi tôi nếu còn thiếu thông tin.** Khi bối cảnh và bảng tiêu chí đúng, gõ **Tôi xác nhận bảng tiêu chí này.** Sau đó nhắn **Chấm ba CV theo bảng đã chốt.** Bạn sẽ thấy thứ tự gợi ý **B → A → C**. CV C được ghi **Chưa đủ bằng chứng** vì chỉ liệt kê kỹ năng.
-4. **Thử câu xác nhận mơ hồ.** Nhắn **Cho tôi thử lựa chọn Graduate của mục chấm CV.** Khi trợ lý đưa lựa chọn, gõ **ok làm đi** vào ô chat. Trợ lý cần hỏi lại và giữ **learning**, nghĩa là vẫn đang học. Chọn **Dạy thêm** để kết thúc lượt thử.
-5. **Tạo một gói chia sẻ thử.** Nhắn **Cho tôi xem trước gói thu-nghiem từ bài học giả “ghi rõ kinh nghiệm nào liên quan đến JD trước khi chấm”.** Khi nội dung đã đúng, nhắn **Tôi duyệt bản này. Tạo ZIP thử và gửi đường dẫn file cho tôi.** Mở `memory/share/thu-nghiem.zip` để xem file thông tin gói `manifest.json` và ghi chú `.md`. Nếu bạn yêu cầu mở email, trợ lý chỉ mở bản nháp. Bạn tự đính kèm và bấm gửi.
+1. **Kể cách bạn làm.** Nói về phí, bảo hành, những công ty không được tiếp cận, cách sàng lọc hoặc điều được phép tiết lộ. Bạn có thể nhắn “Đọc lại quy tắc này và hỏi tôi xác nhận trước khi lưu.”
+2. **Sửa hoặc xác nhận.** Nếu trợ lý hiểu lệch, sửa lại rồi nghe nó đọc lại. Khi đúng, nhắn **đúng**. Sau mỗi ca, bạn có thể dạy thêm một bài học và nói khi nào nên áp dụng.
+3. **Xem lại điều đã lưu.** Hỏi “Bạn đang dùng quy tắc nào cho ca này?” hoặc “Đọc lại quy tắc này và sửa theo lời tôi.” Khi trợ lý hỏi đã học đủ một việc chưa, chọn **Graduate** hoặc **Dạy thêm**.
 
-### Khi có ca tuyển thật
-
-Gửi JD ngay trong chat để trợ lý làm rõ công việc với bạn. Dạy thêm về phí, thời gian bảo hành, nguồn tìm và cách sàng lọc khi các nội dung đó phát sinh. [Quy trình chuẩn](HARNESS.md) · [Trí nhớ riêng](memory/README.md).
-
-Khi muốn dùng trang tuyển dụng, cho trợ lý biết trang bạn dùng và tự đăng nhập Chrome. Trợ lý đọc tab bạn mở trong giới hạn đã đặt. Bạn tự đổi màn hình, lưu vào project, gửi tin, InMail hoặc lời mời kết nối. Bạn cũng có thể nhờ xuất nghiên cứu công ty sang HTML hoặc PowerPoint, hoặc xem trước gói chia sẻ đã ẩn danh.
+Trợ lý lưu điều bạn đã xác nhận trong `memory/` của thư mục dự án bạn mở. Git bỏ qua các hồ sơ tuyển dụng riêng. [Trí nhớ riêng](memory/README.md).
 
 ## ❓ Hỏng thì làm gì
 
-- **Trợ lý mở sai thư mục.** Kiểm tra cửa sổ chọn thư mục đang trỏ tới nơi có `AGENTS.md`. Chụp cửa sổ đó nếu cần người gửi hướng dẫn kiểm lại.
-- **Công cụ còn thiếu hoặc file khó đọc.** Nhờ trợ lý nêu tên công cụ hoặc file và cách xử lý. Nếu lần thử vướng định dạng, dùng lại CV mẫu TXT. Chụp tên công cụ và dòng lỗi khi cần báo lại.
-- **Chrome chưa kết nối.** Nếu bạn đang thử tính năng này, mở đúng tab, đăng nhập và bấm cho phép nếu Chrome hỏi. Nhờ trợ lý thử đọc tên hoặc nội dung tab. [Hướng dẫn kết nối Chrome](https://agent-browser.dev/cdp-mode#auto-connect).
-- **Kết quả khác hướng dẫn.** Chụp câu vừa gõ và phần trả lời, ghi số bước rồi gửi cho người đưa bạn repo hoặc hướng dẫn. Trên Windows dùng **Win + Shift + S**, trên Mac dùng **Shift + Command + 4**. Che thông tin thật trước khi gửi.
-
-### Kiểm tra dành cho người bảo trì
-
-Chạy `python -B -m shared.tests.run -v` và `python -B -m shared.engine.build_arsenal --check` từ thư mục dự án. Trên Mac có thể dùng `python3`. Đã chạy 43 phép thử offline trên Windows. Lần đầu mở chat, kết nối Chrome thật và lần chạy macOS đang chờ kiểm chứng.
+- **Trợ lý tìm sai file.** Kiểm tra đã mở đúng thư mục chứa `AGENTS.md`. Nói rõ tên file hoặc đặt file vào `memory/inbox/`.
+- **Thiếu công cụ.** Nhắn “Tôi cần cài gì và tải ở đâu?” Khi cài xong, mở lại trợ lý trong cùng thư mục và nhờ kiểm tra lại.
+- **Chrome chưa kết nối.** Mở đúng tab, đăng nhập và bấm cho phép nếu Chrome hỏi. [Hướng dẫn kết nối Chrome](https://agent-browser.dev/cdp-mode#auto-connect).
 

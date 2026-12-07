@@ -1,9 +1,9 @@
-# Chạy thử agent-headhunter
+# Hướng dẫn sử dụng agent-headhunter
 
-Hướng dẫn mở Codex, thử với ba CV giả và một JD, kiểm Graduate, tạo ZIP và báo lỗi nằm trong README của mỗi ngôn ngữ.
+Hướng dẫn mở dự án, nhắn việc và dạy trợ lý nằm trong hai README.
 
-- [Chạy thử bằng tiếng Việt](../../README.vi.md#chạy-thử-với-dữ-liệu-giả)
-- [Try a practice search in English](../../README.md#try-a-practice-search)
+- [Bắt đầu nhắn việc bằng tiếng Việt](../../README.vi.md#bắt-đầu-nhắn-việc)
+- [Start chatting in English](../../README.md#start-chatting)
 
 [RUNTIME UNVERIFIED] Lượt mở chat đầu tiên của chị user, kết nối Chrome đã đăng nhập và lần chạy macOS vẫn cần kiểm trên máy thật.
 
