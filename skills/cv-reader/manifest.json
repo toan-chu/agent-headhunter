@@ -1,0 +1,8 @@
+{
+  "name": "cv-reader",
+  "status": "learning",
+  "TÔI ĂN GÌ": "PDF, DOCX, DOC, XLSX, ảnh scan, EML hoặc MSG từ thư mục user chỉ định.",
+  "TÔI NHẢ GÌ": "Hồ sơ ứng viên riêng trong memory/candidates/ và danh sách file chưa đọc được.",
+  "TÔI CẦN AI": "user cho biết thư mục, xác nhận khi hồ sơ có thể trùng.",
+  "TÔI DỪNG KHI": "Thiếu công cụ cho định dạng, ảnh cần OCR, hoặc email và LinkedIn cho hai kết quả xung đột."
+}

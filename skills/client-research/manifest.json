@@ -1,0 +1,8 @@
+{
+  "name": "client-research",
+  "status": "learning",
+  "TÔI ĂN GÌ": "Tên công ty, mục đích, câu hỏi và nguồn được phép dùng.",
+  "TÔI NHẢ GÌ": "Bản PPTX hoặc HTML cùng chứng cứ nguồn, lưu trong hồ sơ client hoặc job riêng.",
+  "TÔI CẦN AI": "user xác nhận đúng công ty, mục đích và định dạng.",
+  "TÔI DỪNG KHI": "Hai công ty trùng tên, nguồn mâu thuẫn hoặc công cụ xuất chưa dùng được."
+}

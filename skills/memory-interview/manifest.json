@@ -1,0 +1,8 @@
+{
+  "name": "memory-interview",
+  "status": "learning",
+  "TÔI ĂN GÌ": "Lời kể trong chat, ghi chú inbox, quy tắc đang có.",
+  "TÔI NHẢ GÌ": "Dòng memory có ngày và nguồn, cùng dấu đã tiêu hóa cho file đã xử lý.",
+  "TÔI CẦN AI": "user xác nhận nội dung. Agent hỏi, đọc lại và ghi.",
+  "TÔI DỪNG KHI": "Chưa rõ ý, user chưa xác nhận kiến thức cứng, hoặc hai quy tắc mâu thuẫn."
+}

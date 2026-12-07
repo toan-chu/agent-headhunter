@@ -1,0 +1,18 @@
+{
+  "browser": {
+    "connection": "auto-connect",
+    "cdp_port": null,
+    "max_actions_per_hour": 30
+  },
+  "state_paths": {
+    "browser_profile": ".local/chrome-profile",
+    "browser_socket": ".local/agent-browser",
+    "cache": ".local/cache",
+    "browser_action_counter": ".local/browser-actions.sqlite3",
+    "workspace_lock": ".local/workspace-lock.sqlite3"
+  },
+  "share": {
+    "email_to": ""
+  }
+}
+

@@ -1,0 +1,13 @@
+/memory/*
+!/memory/.gitkeep
+!/memory/README.md
+/.local/
+/config/settings.json
+/handoff/archive/chay-thu/
+/handoff/shots/*.gif
+
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
