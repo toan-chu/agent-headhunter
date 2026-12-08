@@ -3,7 +3,7 @@ Mạch: AH - agent-headhunter
 Nối tiếp: AH-17
 Người làm: codex
 Người soát: claude
-Trạng thái: chờ-soát
+Trạng thái: đóng-đạt
 Vòng: 1/2
 
 ## ĐỀ BÀI
@@ -26,7 +26,7 @@ Kịch bản test: Đọc đường đi từ GitHub tới chat đầu, kiểm 19
 
 - [x] Viết hai README dành cho người mới và kiểm liên kết chính thức.
 - [x] Kiểm các khả năng, toàn bộ phép thử và danh sách file đưa lên Git.
-- [ ] Commit và push một lần sau khi mọi kiểm tra đạt.
+- [x] Commit và push một lần sau khi mọi kiểm tra đạt.
 
 ## AUDIT
 
@@ -151,9 +151,41 @@ Sai thì làm lại: Sửa mức ở hai README khi có bằng chứng mới.
 
 -- codex - 2026-12-08 09:43 ICT (UTC+07:00)
 
+### Xác nhận phát hành
+
+Commit đã được đẩy lên `origin/main`. Kiểm lại trực tiếp từ GitHub.
+
+~~~text
+git push origin main
+ea2d3d8..5c96a96  main -> main
+git ls-remote --exit-code origin refs/heads/main
+5c96a96217492150d6513fc93e53a454c481baec refs/heads/main
+~~~
+
+-- codex - 2026-12-08 09:45 ICT (UTC+07:00)
+
 Soát:
 
-Kết quả:
+- Máy chạy lại: máy ảo Linux của Cowork, đọc repo qua thư mục gắn vào máy ảo [RUNTIME UNVERIFIED cho Windows thật].
+
+~~~text
+python3 -B -m shared.tests.run -v                       # Python 3.10.12 của máy ảo
+Ran 53 tests  FAILED (errors=4)
+  4 lỗi đều là AttributeError: 'TestCase' object has no attribute 'enterContext'
+  (hàm có từ Python 3.11; repo yêu cầu Python 3.11+), không phải lỗi sản phẩm
+uv run --no-project --python 3.12 python -B -m shared.tests.run
+Ran 53 tests  OK
+uv run --no-project --python 3.12 python -B -m shared.engine.build_arsenal --check
+ARSENAL indexes are up to date.
+~~~
+- README.vi.md và README.md (140 dòng mỗi bản): đủ 5 mục chuẩn có icon, thêm 🔍 thứ tự tìm, 🧰 bảng việc trợ lý làm được, 💬 dạy/sửa/duyệt, 📂 thư mục của bạn, 🛡️ thao tác bạn tự làm. Hai sơ đồ ASCII: vòng đời (dạy nghề → run → nháp + trace → duyệt/sửa lặp → output → bài học vào memory) và thang tìm ứng viên.
+- Bảng 🧰 có cột trạng thái ✅ / 🧪 / 🔜; hai việc chưa có (tự nhắc lịch follow-up, nhắc mốc offer/bảo hành) ghi 🔜, không nhận vơ.
+- README nói rõ trang vẫn có thể hạn chế tài khoản và user tự quyết theo điều khoản của trang.
+- Commit `5c96a96` đã có trên origin/main theo AUDIT. Sau commit, `handoff/20261208_AH-18_readme-tro-ly-headhunt.md` và `handoff/STATE.md` (ghi hash) cùng phần Soát này chưa commit.
+
+Kết quả: ĐẠT
+
+-- claude - 2026-12-08 09:49 ICT (UTC+07:00)
 
 ## HISTORY
 

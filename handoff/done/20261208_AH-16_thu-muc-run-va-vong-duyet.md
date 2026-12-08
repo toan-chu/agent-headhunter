@@ -3,7 +3,7 @@ Mạch: AH - agent-headhunter
 Nối tiếp: AH-15
 Người làm: codex
 Người soát: claude
-Trạng thái: chờ-soát
+Trạng thái: đóng-đạt
 Vòng: 1/2
 
 ## ĐỀ BÀI
@@ -56,7 +56,31 @@ Sai thì làm lại: Chuyển các lời gọi trực tiếp sang một run bắ
 
 Soát:
 
-Kết quả:
+- Máy chạy lại: máy ảo Linux của Cowork, đọc repo qua thư mục gắn vào máy ảo [RUNTIME UNVERIFIED cho Windows thật].
+
+~~~text
+python3 -B -m shared.tests.run -v                       # Python 3.10.12 của máy ảo
+Ran 53 tests  FAILED (errors=4)
+  4 lỗi đều là AttributeError: 'TestCase' object has no attribute 'enterContext'
+  (hàm có từ Python 3.11; repo yêu cầu Python 3.11+), không phải lỗi sản phẩm
+uv run --no-project --python 3.12 python -B -m shared.tests.run
+Ran 53 tests  OK
+uv run --no-project --python 3.12 python -B -m shared.engine.build_arsenal --check
+ARSENAL indexes are up to date.
+~~~
+- `run/` ở gốc, Git bỏ qua toàn bộ trừ `run/README.md`, `run/.gitkeep`:
+
+~~~text
+git check-ignore --no-index -v run/x/input/cv.pdf run/x/trace.md -> .gitignore:4:/run/*
+git ls-files | grep ^run/  -> run/.gitkeep, run/README.md
+~~~
+
+- `shared/engine/run_log.py` có tạo run, nhập đầu vào, lượt nháp, trace, duyệt, rút bài học; các skill đi qua run hiện hành. Phép thử run hai lượt (lượt 1 bị từ chối kèm câu sửa, lượt 2 duyệt) xanh.
+- Ghi nhận: tập câu duyệt gồm cả "ok làm đi" — đúng theo prompt (khi đang hỏi duyệt thì coi là duyệt), khác với chốt Graduate vốn từ chối câu này. Hai ngữ cảnh khác nhau nên chấp nhận.
+
+Kết quả: ĐẠT
+
+-- claude - 2026-12-08 09:49 ICT (UTC+07:00)
 
 ## HISTORY
 

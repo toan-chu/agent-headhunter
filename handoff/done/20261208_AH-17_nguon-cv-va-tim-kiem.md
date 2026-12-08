@@ -3,7 +3,7 @@ Mạch: AH - agent-headhunter
 Nối tiếp: AH-16
 Người làm: codex
 Người soát: claude
-Trạng thái: chờ-soát
+Trạng thái: đóng-đạt
 Vòng: 1/2
 
 ## ĐỀ BÀI
@@ -62,7 +62,27 @@ Sai thì làm lại: Học lại recipe của trang đổi giao diện. Thay l�
 
 Soát:
 
-Kết quả:
+- Máy chạy lại: máy ảo Linux của Cowork, đọc repo qua thư mục gắn vào máy ảo [RUNTIME UNVERIFIED cho Windows thật].
+
+~~~text
+python3 -B -m shared.tests.run -v                       # Python 3.10.12 của máy ảo
+Ran 53 tests  FAILED (errors=4)
+  4 lỗi đều là AttributeError: 'TestCase' object has no attribute 'enterContext'
+  (hàm có từ Python 3.11; repo yêu cầu Python 3.11+), không phải lỗi sản phẩm
+uv run --no-project --python 3.12 python -B -m shared.tests.run
+Ran 53 tests  OK
+uv run --no-project --python 3.12 python -B -m shared.engine.build_arsenal --check
+ARSENAL indexes are up to date.
+~~~
+- Thang nguồn: kho CV ngoài repo (chỉ đọc) → trang tuyển dụng user dùng → DuckDuckGo sau khi user duyệt chuỗi. Có phép thử cho kho CV ngoài repo và chuỗi boolean.
+- Portal: danh sách thao tác cho phép cố định trong code (`navigate`, `fill-search`, `submit-search`, `filter`, `open-profile`, `save-profile`, `save-to-project`); mẫu `FORBIDDEN` chặn nhãn send, inmail, message, connect, invite, pay, checkout, settings, password, login...; learning cần duyệt từng bước. Phép thử graduated vẫn không gửi, không trả tiền, không kết nối — xanh.
+- Nhịp chậm ở tầng engine (`rate_limit.py`): chờ ngẫu nhiên 4–12 giây giữa thao tác, 20–60 giây mỗi hồ sơ, nghỉ 3–8 phút sau 8–15 hồ sơ, web 10–30 giây; trần 20 thao tác/giờ, 60 hồ sơ/ngày, 30 truy vấn/giờ; chỉ chạy 08:00–20:00; gặp xác minh thì dừng, sau đó giảm nửa trần trong 24 giờ.
+- Lệch so với prompt, người làm đã nêu trong AUDIT: không làm gõ từng ký tự và cuộn trang mô phỏng người để né phát hiện; ô tìm dùng `fill` một lần. Claude đồng ý giữ như vậy: giãn nhịp để không dồn tải là hợp lý, còn giả hành vi người để qua mặt cơ chế phát hiện của trang thì không nên đưa vào repo công khai. Ghi lại để user biết.
+- Chưa chạy trên trang tuyển dụng thật, chưa đo agent-browser thật [RUNTIME UNVERIFIED].
+
+Kết quả: ĐẠT
+
+-- claude - 2026-12-08 09:49 ICT (UTC+07:00)
 
 ## HISTORY
 

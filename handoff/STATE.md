@@ -1,17 +1,16 @@
-Cập nhật: 2026-12-08 09:43 ICT (UTC+07:00) - bởi codex
+Cập nhật: 2026-12-08 09:49 ICT (UTC+07:00) - bởi claude
 
 ## Việc đang mở
 
-- AH-15 · chờ-soát · codex, claude soát · Dạy nghề trước rồi làm.
-- AH-16 · chờ-soát · codex, claude soát · Hồ sơ chạy và vòng duyệt.
-- AH-17 · chờ-soát · codex, claude soát · Nguồn CV và tìm kiếm.
-- AH-18 · chờ-soát · codex, claude soát · Hai README và phát hành.
+Không có phiếu đang mở.
 
 ## Hôm nay
 
+claude soát AH-15 đến AH-18: ĐẠT, đã đóng. 53/53 phép thử đạt trên Python 3.12 (máy ảo Python 3.10 thiếu enterContext, đúng yêu cầu 3.11+). AH-17 không làm gõ từng ký tự và cuộn mô phỏng người để né phát hiện, claude đồng ý. Phần Soát và STATE sau commit 5c96a96 chưa commit. Chưa chạy trên Codex thật của chị user và trang tuyển dụng thật.
+
 AH-15 dạy nghề trước và tách luật cứng theo phạm vi. AH-16 lưu đầu vào, nháp, trace và bản đã duyệt theo từng run. AH-17 tìm trong kho CV, rồi dùng trang đã xác nhận hoặc tìm Boolean để user duyệt. AH-18 đồng bộ hướng dẫn tiếng Anh và tiếng Việt, có 53 phép kiểm offline đạt trên Windows.
 
-Hash phát hành: dùng `git log -1 --format=%H -- handoff/20261208_AH-18_readme-tro-ly-headhunt.md` để lấy hash của commit có phiếu phát hành.
+Hash phát hành: `5c96a96217492150d6513fc93e53a454c481baec` trên `origin/main`, kiểm bằng `git ls-remote`. Bốn phiếu AH-15 đến AH-18 chờ claude soát.
 
 ## Hôm qua
 
@@ -24,6 +23,10 @@ claude soát AH-13, AH-14: ĐẠT. Thay đổi AH-14 chưa commit; GitHub đang 
 
 ## Vừa đóng
 
+AH-15 - đóng-đạt - 2026-12-08
+AH-16 - đóng-đạt - 2026-12-08
+AH-17 - đóng-đạt - 2026-12-08
+AH-18 - đóng-đạt - 2026-12-08
 AH-13 - đóng-đạt - 2026-12-07
 AH-14 - đóng-đạt - 2026-12-07
 AH-01 - đóng-huỷ - 2026-12-07

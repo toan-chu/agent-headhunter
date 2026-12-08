@@ -3,7 +3,7 @@ Mạch: AH - agent-headhunter
 Nối tiếp: AH-14
 Người làm: codex
 Người soát: claude
-Trạng thái: chờ-soát
+Trạng thái: đóng-đạt
 Vòng: 1/2
 
 ## ĐỀ BÀI
@@ -56,7 +56,25 @@ Sai thì làm lại: Đổi điều kiện readiness và câu hỏi, giữ nguy�
 
 Soát:
 
-Kết quả:
+- Máy chạy lại: máy ảo Linux của Cowork, đọc repo qua thư mục gắn vào máy ảo [RUNTIME UNVERIFIED cho Windows thật].
+
+~~~text
+python3 -B -m shared.tests.run -v                       # Python 3.10.12 của máy ảo
+Ran 53 tests  FAILED (errors=4)
+  4 lỗi đều là AttributeError: 'TestCase' object has no attribute 'enterContext'
+  (hàm có từ Python 3.11; repo yêu cầu Python 3.11+), không phải lỗi sản phẩm
+uv run --no-project --python 3.12 python -B -m shared.tests.run
+Ran 53 tests  OK
+uv run --no-project --python 3.12 python -B -m shared.engine.build_arsenal --check
+ARSENAL indexes are up to date.
+~~~
+- AGENTS.md (23 dòng): chưa có memory đã xác nhận thì mời "Trước khi làm, chị dạy em cách chị làm nghề nhé", mỗi lượt 1–2 câu; dán JD giữa buổi dạy thì cất vào input/ của run ở trạng thái chờ; "làm luôn" thì tiếp tục; có memory thì vào việc, bước chưa dạy hỏi 1–2 câu. Công cụ chỉ kiểm lúc cần. Câu agent-browser đã có điều kiện "khi làm trên trang tuyển dụng".
+- Chạy `memory-interview` action `gaps` trên memory trống (bản sao tạm, Python 3.12): has_memory false, ready false, thiếu 5 mục hồ sơ, 12 bước, 5 nhóm luật cứng; trả đúng 2 câu kế tiếp. Khớp kỳ vọng "dạy nghề trước".
+- Luật cứng có một đường ghi (propose/confirm) và phạm vi all/job; jd-intake tự đề xuất mã job — có phép thử riêng, đều xanh.
+
+Kết quả: ĐẠT
+
+-- claude - 2026-12-08 09:49 ICT (UTC+07:00)
 
 ## HISTORY
 
