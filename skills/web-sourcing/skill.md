@@ -1,14 +1,12 @@
 # web-sourcing
 
-Dùng khi user muốn tìm trên một nguồn web mình đã xác nhận dùng.
+Dùng DuckDuckGo ở bậc thứ ba, sau khi chốt bảng tiêu chí và không có công cụ tuyển dụng phù hợp.
 
-1. Đọc job, phạm vi và recipe của nguồn.
-2. Dùng cách tìm user dạy, gồm từ khóa hoặc Boolean nếu đã học. Áp giới hạn trước khi thao tác.
-3. Ghi link, nguồn và điểm liên quan cho kết quả có bằng chứng.
-
-**Dừng và hỏi user khi** nguồn chưa được xác nhận, chạm giới hạn, bị yêu cầu đăng nhập hoặc chưa có cách dùng đã học.
+1. Xác nhận góc tam giác và công ty nào được đưa vào tìm.
+2. Soạn chuỗi Boolean (ghép điều kiện tìm), trình nguyên văn và chờ duyệt từng chuỗi.
+3. Ghi URL, tiêu đề, nguồn, góc và mã ứng viên đã trùng với kho CV. Nếu chưa có bằng chứng về công việc thực tế, hỏi thêm.
 
 ### Công cụ dành cho agent
 
-Dùng `{"query":"\"cụm từ\" OR thuật-ngữ -từ-loại"}` sau khi user xác nhận DuckDuckGo trong hồ sơ riêng. Một lần gọi tính một lượt. Engine trả tiêu đề và link, user hoặc agent xem kết quả phù hợp trong phạm vi đã thống nhất. Nếu kết quả rỗng, nói không lấy được kết quả hữu ích và xác nhận lại câu tìm trước khi thử tiếp.
+Gọi `propose` với `run`, `job`, `region` nếu có và `triangle`, ví dụ `{"vendor":["Nhà cung cấp A"],"competitor":["Đối thủ B"]}`. Tuỳ chọn `site` mặc định là `linkedin.com/in`. Đọc từng chuỗi cho user rồi gọi `search` với `run`, `approval_id` và nguyên văn `reply`. Mỗi mã chỉ gửi một chuỗi một lần. Muốn sửa chuỗi, tạo đề xuất mới rồi xin duyệt. Dừng khi báo xác minh hoặc đạt giới hạn. Sau xác minh, mở run mới và gửi nguyên lời `resolved_reply` khi user đã kiểm.
 

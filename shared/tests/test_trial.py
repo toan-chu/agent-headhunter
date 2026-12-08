@@ -19,7 +19,7 @@ class TrialTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
         for filename in ("AGENTS.md", "CLAUDE.md", "HARNESS.md", ".gitignore",
-                         "config/settings.example.json", "memory/README.md"):
+                         "config/settings.example.json", "memory/README.md", "run/README.md"):
             path = self.root / filename
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / filename, path)
@@ -28,7 +28,7 @@ class TrialTests(unittest.TestCase):
         shutil.copytree(REPO / "skills", self.root / "skills",
                         ignore=shutil.ignore_patterns("__pycache__"))
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
-        self.private = ("memory/me/profile.md", "memory/inbox/current-cv.txt", ".local/cache/file.txt",
+        self.private = ("memory/me/profile.md", "memory/inbox/current-cv.txt", "run/old/trace.md", ".local/cache/file.txt",
                         "config/settings.json", ".git/inventory.txt", "shared/engine/__pycache__/marker.txt",
                         "skills/jd-intake/memory/lesson.md", "skills/jd-intake/tests/marker.txt")
         for name in self.private:
@@ -40,7 +40,8 @@ class TrialTests(unittest.TestCase):
         trial = create_trial(self.root, "sample")
         self.assertEqual(trial, self.root / "handoff/archive/chay-thu/sample")
         self.assertEqual({p.name for p in trial.iterdir()},
-                         {"AGENTS.md", "CLAUDE.md", "HARNESS.md", "config", "memory", "shared", "skills"})
+                         {"AGENTS.md", "CLAUDE.md", "HARNESS.md", "config", "memory", "run", "shared", "skills"})
+        self.assertEqual({p.name for p in (trial / "run").iterdir()}, {"README.md"})
         self.assertEqual({p.name for p in (trial / "config").iterdir()}, {"settings.example.json"})
         self.assertEqual({p.name for p in (trial / "memory").iterdir()}, {"README.md"})
         self.assertEqual({p.name for p in (trial / "shared").iterdir()}, {"engine"})
@@ -76,7 +77,7 @@ class TrialTests(unittest.TestCase):
                                       input=json.dumps(payload, ensure_ascii=False).encode("utf-8"))
             return json.loads(response.stdout)
 
-        invoke("memory-interview", {"action": "confirm", "category": "fee",
+        invoke("memory-interview", {"action": "confirm", "category": "fee", "scope": "all",
                                     "reply": "đúng", "rule": "Luật thử giả"})
         pack = {"manifest": {"format_version": 1, "name": "trial-pack", "date": "2026-12-07",
                              "language": "vi", "niche": "logistics", "content_types": ["lesson"]},

@@ -2,7 +2,12 @@
   "browser": {
     "connection": "auto-connect",
     "cdp_port": null,
-    "max_actions_per_hour": 30
+    "max_actions_per_hour": 20,
+    "max_profiles_per_day": 60,
+    "max_searches_per_hour": 30,
+    "start_time": "08:00",
+    "end_time": "20:00",
+    "headed": false
   },
   "state_paths": {
     "browser_profile": ".local/chrome-profile",

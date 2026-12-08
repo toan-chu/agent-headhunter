@@ -35,13 +35,12 @@ class MemoryTests(unittest.TestCase):
             memory_io.append_note(self.memory, "me/lessons.md", "test", source="other")
         self.assertFalse(self.memory.exists())
 
-    def test_hard_rules_only_accept_user_confirmed_source(self):
-        for source in ("agent-suy-ra", "tự-học", "community"):
-            with self.subTest(source=source), self.assertRaises(ValueError):
-                memory_io.append_note(self.memory, "me/hard-rules.md", "Một quy tắc", source=source)
+    def test_generic_append_rejects_hard_rules_even_with_confirmed_source(self):
+        for file in ("me/hard-rules.md", "jobs/fake-role/hard-rules.md"):
+            for source in memory_io.SOURCES:
+                with self.subTest(file=file, source=source), self.assertRaises(ValueError):
+                    memory_io.append_note(self.memory, file, "Một quy tắc", source=source)
         self.assertFalse(self.memory.exists())
-        memory_io.append_note(self.memory, "me/hard-rules.md", "Một quy tắc", source="user-xác-nhận")
-        self.assertIn(" | user-xác-nhận | ", memory_io.read_memory(self.memory, "me/hard-rules.md"))
 
     def test_rejects_path_outside_memory_and_respects_source_files(self):
         for filename in ("../outside.md", "source/original.md", "README.md"):

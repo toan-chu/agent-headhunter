@@ -92,6 +92,7 @@ Sai thì làm lại: <những gì phải làm lại>
 | Gói tải về và gói chia sẻ đang chuẩn bị | `memory/community/<gói>/`, `memory/share/`. |
 | Gói cộng đồng đã được duyệt để công khai và danh sách người đóng góp | `community/<gói>/`, `community/CONTRIBUTORS.md`. |
 | Cấu hình mẫu và cấu hình riêng | `config/settings.example.json`, `config/settings.json`. |
+| Đầu vào theo việc, nháp từng lượt, kết quả được duyệt và nhật ký công việc | `run/<ngày-giờ>_<job>_<việc>/{input,draft,output,trace.md}`. Git chỉ nhận `run/README.md` và `run/.gitkeep`. |
 | Profile, cache, bộ đếm, log, trace và checkpoint trên máy | `.local/` theo các đường dẫn trong cấu hình. |
 | Bản chạy thử, dữ liệu giả, ZIP, ảnh và file tạm của lần thử | `handoff/archive/chay-thu/<lần-thử>/`. Giữ mọi đầu ra của bản thử trong thư mục này. Git bỏ qua toàn bộ `handoff/archive/chay-thu/`. user tự dọn khi xem xong. |
 | Đặc tả, ảnh bằng chứng và phiếu | `handoff/docs/`, `handoff/shots/`, phiếu mở ở `handoff/`, phiếu đã đóng ở `handoff/done/`, hồ sơ cũ ở `handoff/archive/`. |

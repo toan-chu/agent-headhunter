@@ -1,7 +1,8 @@
 """Publish a company brief from sourced facts into a private HTML or PPTX file."""
 
 from shared.engine.export import export_brief
-from shared.engine.workspace import key, private_path
+from shared.engine.run_log import skill_artifact
+from shared.engine.workspace import key
 
 
 def run(data, root):
@@ -13,7 +14,7 @@ def run(data, root):
     format_name = data.get("format", "html")
     if format_name not in {"html", "pptx"}:
         raise ValueError("Chọn HTML hoặc PPTX.")
-    target = private_path(root, "memory", "clients", client, f"research.{format_name}")
+    target = skill_artifact(root, data, f"research.{format_name}", "clients", client)
     export_brief(target, title, facts, data.get("questions", []))
     return {"file": target.relative_to(root.resolve()).as_posix(), "facts": len(facts)}
 

@@ -1,61 +1,140 @@
 # 💬 agent-headhunter v0.1.0
 
-[![Giấy phép MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/downloads/)
-![Windows x64 và macOS](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS-555555)
+**Trợ lý headhunt làm việc cùng bạn qua chat và học cách bạn tuyển.**\
+Bạn có thể giao việc từ đọc bản mô tả công việc đến tìm người, xem CV và chuẩn bị bản gửi khách.\
+Trợ lý đưa bản nháp để bạn sửa hoặc duyệt. Những gì bạn dạy và xác nhận được lưu trong thư mục dự án trên máy.
 
-> **Trợ lý headhunt làm việc qua chat và học cách tuyển của bạn.**
-> Gửi JD hoặc CV, xác nhận điều trợ lý hiểu và dạy những quy tắc bạn muốn dùng cho các ca sau.
-
-[Read in English](README.md) · [Bắt đầu nhắn việc](#bắt-đầu-nhắn-việc) · [Dạy trợ lý](#dạy-trợ-lý)
+📄 [Giấy phép MIT](LICENSE) · 🧪 **53 phép kiểm tự động** · [Read in English](README.md)
 
 ## 🎯 Ai làm gì
 
-| Vai trò | Việc | Cần biết code? |
-| --- | --- | --- |
-| Headhunter | Nói rõ việc cần làm, xác nhận quy tắc, tự đăng nhập và tự bấm gửi tin. | Không |
-| Trợ lý AI | Làm rõ vị trí, đối chiếu CV với tiêu chí đã chốt và lưu cách làm bạn xác nhận. | Không |
+- **Bạn** dạy cách làm, chốt tiêu chí tuyển, quyết định dùng nguồn nào và duyệt kết quả. Bạn tự đăng nhập và tự liên hệ.
+- **Trợ lý** làm rõ yêu cầu tuyển, tìm và sắp xếp bằng chứng, soạn tài liệu để bạn duyệt và giữ những quy tắc bạn xác nhận. Bạn chỉ cần nhắn bằng lời thường.
 
 ## 🔄 Luồng chạy
 
-```text
-Mở thư mục agent-headhunter
-  -> gõ "chào" hoặc gửi JD
-  -> xác nhận công ty làm gì và vị trí cần làm gì
-  -> xem bằng chứng trong từng CV
-  -> dạy trợ lý điều cần nhớ cho ca sau
-```
+~~~text
+Tải ChatGPT > Mở thư mục trong Codex > Trợ lý đọc cách làm
+         |
+         v
+Phiên đầu: "Trước khi làm, chị dạy em cách chị làm nghề nhé."
+         |
+         v
+Dạy nghề > Giao việc hoặc dán JD > run/ (thư mục của việc đó)
+                                     |
+                                     v
+                         Đầu vào > Bản nháp + trace (nhật ký)
+                                     |
+                                     v
+                         Bạn duyệt? --- Cần sửa > Nhắn chỗ sửa
+                              |                  > Nhật ký + nháp mới
+                              |                          |
+                              |<-------------------------+
+                          Duyệt
+                              |
+                              v
+                       output/ (bản đã duyệt)
+                              |
+                              v
+                Đọc lại bài học > Bạn xác nhận > memory/
+~~~
+
+Nếu đã dạy trước đó, trợ lý vào việc ngay và chỉ hỏi thêm ở bước còn thiếu. Bạn có thể dán JD trong lúc dạy. Trợ lý cất JD, nói còn cần hỏi gì và tiếp tục cùng một lần làm khi bạn nhắn **làm luôn** hoặc khi dạy xong.
+
+### 🔍 Thứ tự tìm ứng viên
+
+~~~text
+JD và tiêu chí đã chốt
+   |
+   v
+Kho CV trên máy
+   | còn thiếu hồ sơ
+   v
+Công cụ tuyển dụng bạn đã mua hoặc được phép dùng
+   | không có công cụ phù hợp
+   v
+DuckDuckGo > Bạn duyệt chuỗi từ khóa > Trợ lý mới tìm
+
+Mỗi nguồn > Ghi nguồn và góc tìm > Gộp trùng > Bạn xem và duyệt
+~~~
+
+Ba góc tìm là **nhà cung cấp, khách hàng và đối thủ** của bên nhờ tuyển. Trợ lý hỏi công ty nào không được tiếp cận trước khi tìm.
 
 ## 🚀 Cài đặt
 
-1. Tải hoặc clone thư mục `agent-headhunter` về máy. Nếu tải file ZIP, hãy giải nén.
-2. Mở **ChatGPT**, đăng nhập và chọn **Codex**. Thêm thư mục dự án có file `AGENTS.md`, rồi chọn **Local / This computer** nếu được hỏi. Với Claude hoặc trợ lý khác chạy trên máy, mở cùng thư mục và nhờ đọc `AGENTS.md`. [Tải ChatGPT](https://chatgpt.com/download/) · [Mở thư mục cục bộ trong Codex](https://learn.chatgpt.com/docs/projects#use-local-projects-for-folders-and-codebases).
-3. Gõ **chào** hoặc gửi ngay JD nếu bạn đã có việc. Trợ lý sẽ kiểm tra công cụ cần dùng và chỉ từng bước cài đặt. [Python](https://www.python.org/downloads/) · [Google Chrome](https://www.google.com/chrome/) · [Node.js](https://nodejs.org/en/download) · [agent-browser](https://agent-browser.dev/installation).
+1. **Tải ứng dụng ChatGPT trên máy.** Cài và mở ứng dụng, đăng nhập, rồi chọn **Codex**. [Tải ChatGPT](https://chatgpt.com/download/) · [Ứng dụng ChatGPT trên máy](https://learn.chatgpt.com/docs/app).
+2. **Tải dự án từ GitHub.** Trên trang agent-headhunter, chọn **Code → Download ZIP**. Vào **Downloads**. Trên Windows, bấm phải vào file ZIP và chọn **Extract All / Giải nén tất cả**. Trên Mac, bấm đúp vào file ZIP. Nếu Windows tạo hai thư mục cùng tên, mở vào lớp trong, tới khi bạn thấy file AGENTS.md ngay bên trong. [Trang GitHub của dự án](https://github.com/toan-chu/agent-headhunter) · [Cách tải ZIP](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
+3. **Mở thư mục trong một dự án Local.** Trong Codex, thêm dự án trên máy và chọn thư mục vừa tìm. Nếu đã tạo dự án, mở menu của dự án, chọn **Edit project (Sửa dự án) → Add folder (Thêm thư mục)**. Nếu dự án có nhiều thư mục, dùng **Make primary (Đặt làm chính)** cho thư mục agent-headhunter, rồi mở chat mới trong dự án. [Hướng dẫn dự án cục bộ](https://learn.chatgpt.com/docs/projects#use-local-projects-for-folders-and-codebases).
+4. **Nhắn “Chào, hướng dẫn tôi dạy bạn cách tuyển nhé”.** Bạn có thể nói chuyện ngay. Nếu Codex hỏi quyền chạy lệnh khi đọc tệp hoặc lưu điều bạn dạy, đọc yêu cầu rồi bấm cho phép nếu đúng việc bạn vừa giao.
+5. **Chỉ chỗ kho CV nếu bạn có.** Dùng thư mục CV có sẵn, hoặc tạo thư mục cv-database cạnh thư mục dự án khi cần. Nhắn “Kho CV của tôi ở thư mục này” và đưa đường dẫn. Trợ lý đọc CV tại chỗ và hướng dẫn nếu ứng dụng cần quyền đọc thư mục đó.
+
+~~~text
+Downloads
+  agent-headhunter-main
+    agent-headhunter-main   <-- chọn nơi thấy AGENTS.md
+      AGENTS.md
+  cv-database              <-- kho CV tùy chọn, để ngoài dự án
+~~~
+
+🔧 **Công cụ dùng khi tới việc.** Trợ lý có thể nhờ bạn cài Python để đọc file, lưu trí nhớ và tạo tài liệu. Chrome và agent-browser dùng khi bạn muốn mở trang tuyển dụng. Node.js cung cấp npm nếu bạn chọn cài agent-browser qua npm. Trợ lý kiểm từng món và chỉ chỗ bấm khi cần. [Python](https://www.python.org/downloads/) · [Chrome](https://www.google.com/chrome/) · [Node.js](https://nodejs.org/en/download) · [agent-browser](https://agent-browser.dev/installation).
 
 ## 📋 Dùng thế nào
 
-### Bắt đầu nhắn việc
+### 🧰 Trợ lý làm được gì
 
-Nhắn bằng lời thường. Bạn có thể dán bản mô tả công việc (JD) vào chat hoặc để JD và CV trong `memory/inbox/` rồi nói trợ lý cần đọc file nào.
+✅ Dùng được · 🧪 Cần bạn dạy thêm hoặc cùng kiểm trên nguồn của bạn · 🔜 Sắp có
 
-- **Làm rõ vị trí.** “Đọc JD này. Tìm hiểu công ty kinh doanh gì và vị trí thực sự chịu trách nhiệm việc gì. Cho tôi xem các tiêu chí tuyển và hỏi chỗ nào còn thiếu.”
-- **Chốt tiêu chí.** Khi bối cảnh và tiêu chí đã đúng, nhắn “Tôi xác nhận bảng tiêu chí này.”
-- **Xem CV.** “So các CV với tiêu chí đã chốt. Với mỗi người, chỉ ra phần họ trực tiếp làm và điều tôi cần hỏi thêm.”
-- **Tìm nguồn hoặc soạn tin.** “Lập bản đồ nhà cung cấp, khách hàng và đối thủ của Client. Kiểm tra các công ty không được tiếp cận trước khi đề xuất hướng tìm.” Bạn cũng có thể nhờ soạn nháp rồi tự bấm gửi.
+| Chặng | Việc | Mức | Bạn nói gì |
+| --- | --- | --- | --- |
+| Nhận việc | Nhận và làm rõ JD (bản mô tả công việc) | ✅ | “Đọc JD này và hỏi phần còn mơ hồ.” |
+| Nhận việc | Nghiên cứu công ty nhờ tuyển | 🧪 | “Tìm công ty bán gì, bán cho ai và vị trí này làm gì. Kèm nguồn.” |
+| Nhận việc | Chốt scorecard (bảng tiêu chí cần dùng khi xem CV) | ✅ | “Cho tôi xem tiêu chí bắt buộc và điểm cộng để chốt.” |
+| Tìm người | Vẽ thị trường theo ba góc | 🧪 | “Cho tôi xem bên cung cấp, bên mua và đối thủ. Hỏi tôi những công ty phải tránh.” |
+| Tìm người | Tìm trong kho CV trên máy | ✅ | “Tìm trong kho CV của tôi và xếp theo tiêu chí đã chốt.” |
+| Tìm người | Tìm và lọc trên trang tuyển dụng bạn dùng | 🧪 | “Tôi dùng trang này. Cho tôi duyệt từng bước tìm đầu tiên.” |
+| Tìm người | Tìm DuckDuckGo bằng Boolean (từ khóa kèm điều kiện) | 🧪 | “Soạn chuỗi tìm theo tiêu chí và ba góc. Cho tôi duyệt trước khi chạy.” |
+| Tìm người | Đọc nhiều CV và gộp hồ sơ trùng | ✅ | “Đọc các CV này, gộp hồ sơ trùng và báo file nào chưa đọc được.” |
+| Sàng lọc | Chấm theo bằng chứng và nêu điều chưa rõ | ✅ | “Ai trực tiếp làm việc cần tuyển? Còn phải hỏi gì?” |
+| Sàng lọc | Chuẩn bị hồ sơ ẩn danh gửi bên tuyển | ✅ | “Soạn hồ sơ ẩn danh từ CV này để tôi xem trước.” |
+| Tiếp cận | Soạn tin nhắn tiếp cận hoặc tin nhắn nhắc lại | ✅ | “Viết lời mở đầu ngắn và một tin nhắn hỏi thăm sau đó.” |
+| Tiếp cận | Tự đặt lịch nhắc liên hệ lại | 🔜 | “Khi có nhắc lịch, nhắc tôi hỏi lại ứng viên sau ba ngày.” |
+| Phỏng vấn | Soạn câu hỏi phỏng vấn và kiểm tra tham chiếu (hỏi người từng làm cùng) | 🧪 | “Soạn câu hỏi kiểm kinh nghiệm thực tế và mẫu hỏi người tham chiếu.” |
+| Theo dõi | Theo dõi các vòng tuyển và sổ quyền giới thiệu | ✅ | “Ghi ứng viên đã vào vòng phỏng vấn và kiểm ai đã giới thiệu người này.” |
+| Theo dõi | Chuẩn bị báo cáo tuần cho bên tuyển | ✅ | “Tóm tắt tiến độ tuần từ các mốc đã ghi để tôi duyệt.” |
+| Chốt việc | Tự nhắc mốc offer (đề nghị tuyển), nhận việc và bảo hành | 🔜 | “Khi có nhắc lịch, nhắc tôi trước ngày nhận việc và ngày hết bảo hành.” |
+| Tài liệu | Tạo deck (bộ slide) về công ty từ dữ kiện có nguồn | ✅ | “Tạo bộ slide từ các dữ kiện đã kiểm, ghi nguồn từng phần.” |
+| Học nghề | Rút bài học sau ca | ✅ | “Đọc nhật ký, đề xuất bài học và hỏi tôi trước khi lưu.” |
+| Học nghề | Chia sẻ và nhập kinh nghiệm cộng đồng | ✅ | “Cho tôi duyệt gói đã ẩn danh, hoặc nhập gói kinh nghiệm này.” |
 
-Khi dùng trang tuyển dụng, nói tên trang và mở đúng tab Chrome. Bạn tự đăng nhập, chọn màn hình cần đọc và bấm gửi tin hoặc kết nối. [Quy trình headhunt chuẩn](HARNESS.md).
+### 💬 Dạy, sửa và duyệt
 
-### Dạy trợ lý
+- **Dạy.** Kể cách bạn nhận JD, chọn người, sàng lọc và áp dụng quy tắc. Trợ lý hỏi 1–2 câu mỗi lượt. Nhắn **đúng** khi trợ lý đọc lại chính xác, rồi cho biết luật dùng cho mọi khách hay riêng ca này.
+- **Sửa.** Bạn có thể nói “Ưu tiên kiểm kê trước, vì sai tồn kho là vấn đề chính.” Trợ lý lưu lời sửa vào nhật ký, làm lại và mời bạn duyệt lượt mới.
+- **Duyệt.** Khi bảng tiêu chí đúng, nhắn “Tôi xác nhận bảng tiêu chí này.” Khi trợ lý đang hỏi duyệt kết quả, nhắn **duyệt** để lấy bản cuối. Câu **chưa duyệt, sửa phần…** đưa kết quả trở lại vòng sửa. Cuối việc, trợ lý đọc lại bài học để bạn chọn có lưu hay không.
+- **Graduate.** Khi đã xem đủ các bước đã dạy cho một việc, nhắn **Graduate** nếu muốn trợ lý tự thực hiện các bước đó trong lần sau. Chọn **Dạy thêm** nếu muốn tiếp tục duyệt từng bước.
 
-1. **Kể cách bạn làm.** Nói về phí, bảo hành, những công ty không được tiếp cận, cách sàng lọc hoặc điều được phép tiết lộ. Bạn có thể nhắn “Đọc lại quy tắc này và hỏi tôi xác nhận trước khi lưu.”
-2. **Sửa hoặc xác nhận.** Nếu trợ lý hiểu lệch, sửa lại rồi nghe nó đọc lại. Khi đúng, nhắn **đúng**. Sau mỗi ca, bạn có thể dạy thêm một bài học và nói khi nào nên áp dụng.
-3. **Xem lại điều đã lưu.** Hỏi “Bạn đang dùng quy tắc nào cho ca này?” hoặc “Đọc lại quy tắc này và sửa theo lời tôi.” Khi trợ lý hỏi đã học đủ một việc chưa, chọn **Graduate** hoặc **Dạy thêm**.
+### 📂 Thư mục của bạn
 
-Trợ lý lưu điều bạn đã xác nhận trong `memory/` của thư mục dự án bạn mở. Git bỏ qua các hồ sơ tuyển dụng riêng. [Trí nhớ riêng](memory/README.md).
+| Tên | Có gì |
+| --- | --- |
+| [memory/](memory/README.md) | Trí nhớ riêng. Gồm cách tuyển, luật, bảng tiêu chí đã chốt và hồ sơ đã gộp. |
+| [run/](run/README.md) | Một thư mục cho mỗi việc. Có đầu vào trong input/, từng bản nháp trong draft/, nhật ký trace.md và bản đã duyệt trong output/. |
+| Kho CV | Thư mục ngoài dự án do bạn chọn. Trợ lý đọc tại chỗ và giữ file gốc ở đó. |
+
+Git (công cụ đưa thay đổi lên GitHub) bỏ qua dữ liệu làm việc trong memory/ và run/. Kho CV ở ngoài dự án. Hỏi **“Mở thư mục của việc vừa làm”** để xem đầu vào, nháp, nhật ký và bản đã duyệt.
+
+### 🛡️ Các thao tác bạn tự làm
+
+Bạn tự đăng nhập hoặc xác minh, bấm gửi tin và InMail, gửi lời mời kết nối, trả tiền, đổi cài đặt tài khoản và quyết định có chia sẻ tài liệu hay không. Trợ lý giữ dữ liệu tuyển dụng riêng ngoài phần đưa lên GitHub.
+
+Khi dùng trang tuyển dụng, trợ lý cố ý giãn thao tác để tránh gửi dồn, làm trong giờ bạn đặt và dừng khi trang yêu cầu xác minh. Mặc định là 08:00–20:00, tối đa 20 thao tác/giờ và 60 hồ sơ/ngày mỗi trang. DuckDuckGo có tối đa 30 truy vấn/giờ. Trang vẫn có thể hạn chế tài khoản. Bạn quyết định có dùng tự động hóa theo điều khoản của trang hay không.
 
 ## ❓ Hỏng thì làm gì
 
-- **Trợ lý tìm sai file.** Kiểm tra đã mở đúng thư mục chứa `AGENTS.md`. Nói rõ tên file hoặc đặt file vào `memory/inbox/`.
-- **Thiếu công cụ.** Nhắn “Tôi cần cài gì và tải ở đâu?” Khi cài xong, mở lại trợ lý trong cùng thư mục và nhờ kiểm tra lại.
-- **Chrome chưa kết nối.** Mở đúng tab, đăng nhập và bấm cho phép nếu Chrome hỏi. [Hướng dẫn kết nối Chrome](https://agent-browser.dev/cdp-mode#auto-connect).
+- **Trợ lý không nhận ra dự án.** Tìm đúng thư mục có AGENTS.md. Mở chat mới trong dự án Local đó rồi nhắn “Đọc hướng dẫn dự án và bắt đầu buổi dạy.”
+- **Trợ lý không thấy JD hoặc CV.** Nhắn “Chỉ tôi chỗ chọn file này.” Bạn cũng có thể dán JD thẳng vào chat.
+- **Thiếu công cụ đọc file.** Nhắn “Tôi cần cài gì cho file này? Chỉ tôi chỗ bấm.” Sau khi cài, mở lại ứng dụng và nhờ thử lại.
+- **Chrome chưa kết nối hoặc trang yêu cầu xác minh.** Mở đúng tab, tự đăng nhập hoặc xác minh rồi nhắn “Tôi đã xác minh, mở việc tìm mới.” [Hướng dẫn kết nối Chrome](https://agent-browser.dev/cdp-mode).
+- **Chưa thấy file kết quả.** Nhắn “Cho tôi xem nháp đang chờ duyệt.” Khi đã duyệt, hỏi đường dẫn output/.
+- **Muốn xem cách trợ lý đang làm.** Nhắn “Cho tôi xem nhật ký và quy tắc bạn đang dùng.” [Quy trình chi tiết của dự án](HARNESS.md).
 

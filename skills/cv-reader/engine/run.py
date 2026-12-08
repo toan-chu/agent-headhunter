@@ -1,13 +1,15 @@
 """Read CV files, group duplicate contacts and save candidate records in private memory."""
 
 from datetime import date
-from pathlib import Path
+from importlib import import_module
 import re
 from zipfile import BadZipFile
 from uuid import uuid4
 
 from shared.engine.file_reader import read_document, ToolMissing
-from shared.engine.workspace import private_path, read_json, write_json, workspace_lock
+from shared.engine.profile import cv_folder
+from shared.engine.sourcing import CORNERS
+from shared.engine.workspace import key, private_path, read_json, write_json, workspace_lock
 
 
 EMAIL = re.compile(r"[\w.!#$%&'*+/=?^`{|}~-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}", re.I)
@@ -15,14 +17,29 @@ LINKEDIN = re.compile(r"(?:https?://)?(?:[\w-]+\.)?linkedin\.com/in/([a-z0-9_%.-
 
 
 def run(data, root):
+    sourcing = data.get("action") == "source"
     inbox = private_path(root, "memory", "inbox")
     inputs = data.get("paths")
     if inputs is not None and not isinstance(inputs, list):
         raise ValueError("Cần danh sách đường dẫn CV.")
-    selected = [root / name for name in inputs] if inputs is not None else [inbox]
+    folder = cv_folder(root)
+    if sourcing:
+        job = key(data["job"])
+        corners = data.get("corners", {})
+        if not isinstance(corners, dict) or any(corner not in CORNERS for corner in corners.values()):
+            raise ValueError("Ghi một góc tam giác cho mỗi hồ sơ đã đối chiếu.")
+        scorecard = read_json(private_path(root, "memory", "jobs", job, "scorecard.json"), {})
+        if any(not scorecard.get(field) for field in ("business_context", "confirmation")) or scorecard.get("state") != "confirmed":
+            raise ValueError("Cần xác nhận bảng tiêu chí và bối cảnh ca trước khi tìm.")
+        if not folder or folder.is_relative_to(root.resolve()) or not folder.is_dir():
+            return {"state": "needs_folder", "question": "Chị để kho CV ở thư mục nào trên máy?"}
+        selected = [folder]
+    else:
+        selected = [root / name for name in inputs] if inputs is not None else [folder or inbox]
     files = sorted({path.resolve() for item in selected for path in (
-        item.iterdir() if item.is_dir() else [item]
+        (item.rglob("*") if sourcing else item.iterdir()) if item.is_dir() else [item]
     ) if path.is_file() and not path.is_symlink() and path.name.casefold() != "digested.md"
+        and (not sourcing or path.resolve().is_relative_to(folder) and not path.resolve().is_relative_to(root.resolve()))
         and path.suffix.lower() in {".pdf",".docx",".doc",".xlsx",".png",".jpg",".jpeg",".tiff",".tif",".bmp",".eml",".msg",".txt"}})
     problems, documents = [], []
     for path in files:
@@ -68,5 +85,15 @@ def run(data, root):
             problems.append({"file": item.name, "problem": "Không tìm thấy file hoặc thư mục."})
         elif item.is_file() and item.resolve() not in files:
             problems.append({"file": item.name, "problem": "Định dạng hoặc loại file chưa được hỗ trợ."})
-    return {"processed": processed, "unread": problems}
+    result = {"processed": processed, "unread": problems}
+    if sourcing:
+        candidate_ids = {entry["candidate"] for entry in processed}
+        identities = read_json(catalog_path, [])
+        selected_ids = [item["id"] for item in identities
+                        if candidate_ids.intersection([item["id"], *item.get("aliases", [])])]
+        match = import_module("skills.candidate-match.engine.run")
+        ranking = match.run({"job": job, "candidates": [{"candidate": uid} for uid in selected_ids]}, root)["ranking"] if selected_ids else []
+        result["results"] = [{**row, "source": "Kho CV", "corner": corners.get(row["candidate"], "unmapped")}
+                             for row in ranking]
+    return result
 

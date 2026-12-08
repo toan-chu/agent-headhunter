@@ -1,10 +1,11 @@
-"""Read confirmed hard rules, repeat a proposal and save it after an explicit reply."""
+"""Track confirmed teaching, readiness and scoped hard rules for recruiting."""
 
+from datetime import date
 import json
 
-from shared.engine.memory_io import append_note
+from shared.engine.memory_io import CONFIRMED, _append, _record_hard_rule, append_note, confirmed_notes
 from shared.engine.profile import _host
-from shared.engine.workspace import private_path
+from shared.engine.workspace import key, private_path, workspace_lock
 
 
 QUESTIONS = {
@@ -14,7 +15,81 @@ QUESTIONS = {
     "confidentiality": "Client cấm tiết lộ điều gì?",
     "never": "Điều gì bạn tuyệt đối không làm?",
 }
-CONFIRMED = {"đúng", "xác nhận", "correct", "confirm", "yes"}
+PROFILE = {
+    "niche": "Chị thường tuyển trong ngành hoặc ngách nào?",
+    "roles": "Chị thường tuyển loại vị trí nào?",
+    "region": "Chị thường tuyển ở khu vực nào?",
+    "sites_tools": "Chị thường dùng trang tuyển dụng hoặc công cụ nào?",
+    "cv_folder": "Chị để kho CV ở thư mục nào? Nếu chưa có, chị cứ nói chưa có.",
+}
+STEPS = (
+    ("process", "Chị làm rõ JD thế nào trước khi chốt tiêu chí?"),
+    ("process", "Chị chốt phí và quyền giới thiệu như thế nào?"),
+    ("sourcing", "Chị lập bản đồ thị trường và xác định công ty không tiếp cận thế nào?"),
+    ("sourcing", "Chị ưu tiên tìm theo nguồn và dấu hiệu nào?"),
+    ("templates", "Chị tiếp cận ứng viên và nhắc lại khi nào?"),
+    ("screening", "Chị kiểm bằng chứng và quyết định qua vòng sàng lọc thế nào?"),
+    ("screening", "Chị kiểm gì trước khi đưa ứng viên vào shortlist?"),
+    ("process", "Chị phối hợp phỏng vấn và lấy phản hồi thế nào?"),
+    ("screening", "Chị xin phép và xác minh với người tham chiếu thế nào?"),
+    ("process", "Chị phối hợp chốt offer và xử lý đàm phán thế nào?"),
+    ("process", "Chị theo những mốc nào khi ứng viên nhận việc?"),
+    ("process", "Chị theo dõi bảo hành và thay thế như thế nào?"),
+)
+
+
+def _gaps(memory, step=None):
+    me = memory / "me"
+    notes = {file.stem: list(confirmed_notes(file)) for file in me.glob("*.md")}
+    profile = {note.get("field") for note in notes.get("profile", []) if note.get("kind") == "profile"}
+    learned = {note.get("step") for note in notes.get("process", []) if note.get("kind") == "learned-step"}
+    rules = {note["text"].partition(":")[0] for note in notes.get("hard-rules", [])
+             if isinstance(note.get("text"), str)}
+    missing_profile = [field for field in PROFILE if field not in profile]
+    missing_steps = [number for number in range(1, 13) if number not in learned]
+    missing_rules = [category for category in QUESTIONS if category not in rules]
+    onboarding = (
+        [PROFILE[field] for field in missing_profile]
+        + [STEPS[number - 1][1] for number in (1, 6) if number in missing_steps]
+        + [QUESTIONS[category] for category in missing_rules]
+    )
+    questions = onboarding if step is None else [STEPS[step - 1][1]] if step in missing_steps else []
+    return {"has_memory": any(notes.values()), "ready": not onboarding,
+            "missing_profile": missing_profile, "missing_steps": missing_steps,
+            "missing_rules": missing_rules, "onboarding_questions_left": len(onboarding),
+            "questions": questions[:2]}
+
+
+def _teach(data, memory, root):
+    text = data.get("text", "").strip()
+    if not text or data.get("reply", "").strip().casefold() not in CONFIRMED:
+        raise ValueError("Cần nội dung và lời xác nhận của user.")
+    field, step = data.get("field"), data.get("step")
+    if field in PROFILE and step is None:
+        file = "me/profile.md"
+        payload = {"kind": "profile", "field": field, "text": text}
+        if field == "cv_folder":
+            supplied = data.get("folder", text)
+            if supplied is None or (isinstance(supplied, str) and supplied.casefold().strip() in {"chưa có", "none", "no folder"}):
+                payload["folder"] = None
+            elif isinstance(supplied, str) and supplied.strip():
+                path = (root / supplied.strip()).resolve()
+                if path.is_relative_to(root.resolve()):
+                    raise ValueError("Chọn kho CV ở ngoài thư mục repo để giữ tài liệu gốc riêng.")
+                payload["folder"] = str(path)
+            else:
+                raise ValueError("Cần thư mục kho CV đã chỉ, hoặc xác nhận chưa có.")
+        _append(memory, file, "user-xác-nhận", date.today(), payload)
+    elif field is None and type(step) is int and 1 <= step <= len(STEPS):
+        file = f"me/{STEPS[step - 1][0]}.md"
+        with workspace_lock(root):
+            payload = {"step": step, "text": text}
+            if file != "me/process.md":
+                _append(memory, file, "user-xác-nhận", date.today(), payload)
+            _append(memory, "me/process.md", "user-xác-nhận", date.today(), {"kind": "learned-step", **payload})
+    else:
+        raise ValueError("Chọn một trường hồ sơ hoặc một bước từ 1 tới 12.")
+    return {"saved": f"memory/{file}", **_gaps(memory)}
 
 
 def run(data, root):
@@ -22,6 +97,10 @@ def run(data, root):
     action = data.get("action", "questions")
     if action == "questions":
         return {"questions": QUESTIONS}
+    if action == "gaps":
+        return _gaps(memory, data.get("step"))
+    if action == "teach":
+        return _teach(data, memory, root)
     if action == "profile-site":
         name, active = data["name"].strip(), data.get("active", True)
         if not name or type(active) is not bool or not _host(data["site_url"]) or data.get("reply", "").strip().casefold() not in CONFIRMED:
@@ -34,12 +113,18 @@ def run(data, root):
         category = data["category"]
         if category not in QUESTIONS or not rule:
             raise ValueError("Cần chọn nhóm luật và nêu rõ câu muốn ghi.")
+        scope = data.get("scope")
         if action == "propose":
-            return {"category": category, "rule": rule, "question": f"Tôi hiểu là “{rule}”. Bạn xác nhận dòng này đúng chứ?"}
-        if data.get("reply", "").strip().casefold() not in CONFIRMED:
-            raise ValueError("Đọc lại quy tắc và chờ user xác nhận rõ.")
-        append_note(memory, "me/hard-rules.md", f"{category}: {rule}", source="user-xác-nhận")
-        return {"saved": "memory/me/hard-rules.md", "rule": rule}
+            return {"category": category, "rule": rule,
+                    "question": f'Tôi hiểu là “{rule}”. Chị xác nhận đúng và dùng cho mọi client hay chỉ ca này?'}
+        if scope == "all":
+            file = "me/hard-rules.md"
+        elif scope == "job":
+            file = f"jobs/{key(data.get('job'))}/hard-rules.md"
+        else:
+            raise ValueError("Hỏi user muốn áp dụng cho mọi client hay chỉ ca này.")
+        _record_hard_rule(memory, file, category, rule, data.get("reply"))
+        return {"saved": f"memory/{file}", "rule": rule, "scope": scope}
     if action in {"note", "inference"}:
         source = "agent-suy-ra" if action == "inference" else "user-xác-nhận"
         if action == "note" and data.get("reply", "").strip().casefold() not in CONFIRMED:
@@ -51,5 +136,4 @@ def run(data, root):
             if original.is_file() and original.is_relative_to(inbox):
                 append_note(memory, "inbox/digested.md", original.relative_to(inbox).as_posix(), source=source)
         return {"saved": "memory/me/lessons.md", "source": source}
-    raise ValueError("Chọn questions, propose, confirm, note hoặc inference.")
 

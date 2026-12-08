@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sys
 
+from .run_log import SKILLS, run_in_context
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,7 +19,9 @@ def run_skill(root, name, payload):
     if not isinstance(payload, dict):
         raise ValueError("Đầu vào phải là một đối tượng JSON.")
     module = importlib.import_module(f"skills.{name}.engine.run")
-    return module.run(payload, root)
+    if "run" in payload and name in SKILLS:
+        return run_in_context(root, name, payload, module.run)
+    return module.run({field: value for field, value in payload.items() if not field.startswith("_")}, root)
 
 
 def main():

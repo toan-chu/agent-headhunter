@@ -12,7 +12,8 @@ from .workspace import key
 
 ROOT = Path(__file__).resolve().parents[2]
 TRIALS = Path("handoff/archive/chay-thu")
-FILES = ("AGENTS.md", "CLAUDE.md", "HARNESS.md", "config/settings.example.json", "memory/README.md")
+FILES = ("AGENTS.md", "CLAUDE.md", "HARNESS.md", "config/settings.example.json",
+         "memory/README.md", "run/README.md")
 TREES = ("shared/engine", "skills")
 SKIP = {"tests", "__pycache__", ".pytest_cache", ".git", ".local", "memory", "settings.json"}
 

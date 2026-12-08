@@ -2,6 +2,12 @@ from shared.tests.skill_fixture import SkillFixture, intake_approval
 
 
 class IntakeTests(SkillFixture):
+    def test_proposes_ascii_job_key_without_saving(self):
+        result = self.invoke("jd-intake", jd="Điều phối Kho Lạnh / Hà Nội", **intake_approval())
+        self.assertEqual(result["suggested_job"], "dieu-phoi-kho-lanh-ha-noi")
+        self.assertTrue(result["needs_confirmation"])
+        self.assertFalse((self.root / "memory").exists())
+
     def test_jd_proposes_and_saves_only_confirmed_scorecard(self):
         jd = "Điều phối kho\nYêu cầu:\n- Warehouse\nƯu tiên:\n- Forklift"
         draft = self.invoke("jd-intake", job="fake-role", jd=jd)

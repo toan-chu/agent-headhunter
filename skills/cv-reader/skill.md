@@ -1,14 +1,12 @@
 # cv-reader
 
-Dùng khi user muốn gom và đọc CV trong inbox hoặc một thư mục đã chỉ.
+Dùng để đọc CV trong kho bên ngoài repo hoặc để đọc tài liệu user vừa đưa trong chat.
 
-1. Đọc từng file theo định dạng và dùng OCR cho bản scan khi công cụ đã có. Giữ file gốc.
-2. Đối chiếu bản ghi theo email hoặc URL LinkedIn chuẩn hóa. Hỏi user khi hai dấu hiệu xung đột.
-3. Lưu kết quả riêng và ghi rõ mục nào chưa đọc được.
-
-**Dừng và hỏi user khi** thiếu công cụ cho định dạng, ảnh cần OCR, hoặc email và LinkedIn cho hai kết quả xung đột.
+1. Ở bậc đầu tìm nguồn, dùng đường dẫn kho CV user đã xác nhận trong hồ sơ làm việc. Đọc tại chỗ và giữ nguyên file gốc. Với file dán hoặc đính kèm trong chat, dùng bản đầu vào riêng trong run.
+2. Đọc từng file theo định dạng và dùng OCR khi cần đọc ảnh. Tạo chỉ mục trong `memory/candidates/`. Gộp theo email hoặc URL hồ sơ đã chuẩn hóa và hỏi user khi có dấu hiệu xung đột.
+3. Với JD đã chốt, xếp hồ sơ theo bằng chứng trong bảng tiêu chí. Ghi rõ mục chưa đọc được và góc tam giác đã xác định.
 
 ### Công cụ dành cho agent
 
-Mặc định đọc `memory/inbox/`. Bổ sung `{"paths":["đường-dẫn-file-hoặc-thư-mục"]}` khi user đã chỉ chỗ khác. Trả mã hồ sơ và lỗi theo từng file. Nếu thiếu trình đọc, đọc hướng dẫn trả về cho user, rồi mới kiểm tra lại. File và nội dung đọc được lưu riêng. Đối chiếu hồ sơ trùng trước khi gửi cho client.
+Gọi `{"action":"source","job":"ma-job","run":"ma-run"}` để đọc kho đã xác nhận và trả danh sách xếp hạng. Có thể truyền `corners` theo mã ứng viên để bổ sung các góc đã kiểm. Khi user chỉ giao file hoặc muốn nhập lẻ, dùng `paths` và `run`. Trả mã hồ sơ và lỗi theo từng file. Nếu chưa có kho hoặc thiếu công cụ đọc một định dạng, hỏi đúng thư mục hoặc chỉ món cần cài.
 

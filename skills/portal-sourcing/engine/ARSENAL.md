@@ -2,4 +2,4 @@
 
 Generated from module docstrings. Do not edit by hand.
 
-- `run.py` — Inspect the current logged-in recruiting tab with a budget and explicit read actions.
+- `run.py` — Use user-confirmed recruiting recipes with one-step approval while learning.

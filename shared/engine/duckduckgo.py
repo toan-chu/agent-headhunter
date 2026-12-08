@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
+from .rate_limit import SourcingStopped, verification_required
+
 
 class _Results(HTMLParser):
     def __init__(self):
@@ -37,6 +39,8 @@ def search(query):
     request = Request("https://html.duckduckgo.com/html/?" + urlencode({"q": query}))
     with urlopen(request, timeout=12) as response:
         html = response.read(1024**2).decode("utf-8", errors="replace")
+    if "anomaly-modal" in html or "challenge-form" in html or verification_required(html):
+        raise SourcingStopped("DuckDuckGo yêu cầu xác minh. Chị kiểm tra trang trước khi tìm tiếp.")
     parser = _Results()
     parser.feed(html)
     return list({row["url"]: row for row in parser.results}.values())[:20]

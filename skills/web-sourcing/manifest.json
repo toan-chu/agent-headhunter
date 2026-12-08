@@ -1,8 +1,8 @@
 {
   "name": "web-sourcing",
   "status": "learning",
-  "TÔI ĂN GÌ": "Job, phạm vi tìm và các nguồn công khai user đã xác nhận.",
-  "TÔI NHẢ GÌ": "Danh sách URL và ghi chú ngắn về kết quả phù hợp, lưu riêng theo job.",
-  "TÔI CẦN AI": "user xác nhận phạm vi và các nguồn.",
-  "TÔI DỪNG KHI": "Nguồn chưa được xác nhận, chạm giới hạn, bị yêu cầu đăng nhập hoặc chưa có cách dùng đã học."
+  "TÔI ĂN GÌ": "Bảng tiêu chí đã chốt, khu vực và công ty trong các góc tam giác.",
+  "TÔI NHẢ GÌ": "Chuỗi Boolean để duyệt, rồi danh sách URL, góc và mã ứng viên đã biết.",
+  "TÔI CẦN AI": "user duyệt từng truy vấn trước khi gửi.",
+  "TÔI DỪNG KHI": "Chưa duyệt truy vấn, chạm giới hạn hoặc trang yêu cầu xác minh."
 }

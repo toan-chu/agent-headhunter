@@ -8,6 +8,39 @@ class InterviewTests(SkillFixture):
         with self.assertRaises(ValueError):
             self.invoke("memory-interview", action="confirm", category="guarantee", rule=draft["rule"], reply="ok")
         self.assertFalse((self.root / "memory").exists())
-        self.invoke("memory-interview", action="confirm", category="guarantee", rule=draft["rule"], reply="đúng")
+        with self.assertRaises(ValueError):
+            self.invoke("memory-interview", action="confirm", category="guarantee", rule=draft["rule"], reply="đúng")
+        self.invoke("memory-interview", action="confirm", category="guarantee", rule=draft["rule"],
+                    scope="all", reply="đúng")
         self.assertIn(" | user-xác-nhận | ", (self.root / "memory/me/hard-rules.md").read_text(encoding="utf-8"))
+
+    def test_reports_readiness_and_gaps_from_confirmed_teaching(self):
+        empty = self.invoke("memory-interview", action="gaps")
+        self.assertFalse(empty["has_memory"])
+        self.assertFalse(empty["ready"])
+        self.assertEqual(empty["missing_steps"], list(range(1, 13)))
+        self.assertEqual(len(empty["questions"]), 2)
+        self.invoke("memory-interview", action="inference", text="Quy tắc suy ra")
+        self.assertFalse(self.invoke("memory-interview", action="gaps")["has_memory"])
+        for step in (1, 6):
+            self.invoke("memory-interview", action="teach", step=step, text="Cách làm giả", reply="đúng")
+        gap = self.invoke("memory-interview", action="gaps")
+        self.assertTrue(gap["has_memory"])
+        self.assertEqual(gap["missing_steps"], [2, 3, 4, 5, 7, 8, 9, 10, 11, 12])
+        self.assertFalse(gap["ready"])
+        for field in gap["missing_profile"]:
+            extra = {"folder": None} if field == "cv_folder" else {}
+            self.invoke("memory-interview", action="teach", field=field, text="Thông tin giả", reply="đúng", **extra)
+        for category in gap["missing_rules"]:
+            self.invoke("memory-interview", action="confirm", category=category, rule="Quy tắc giả",
+                        scope="all", reply="đúng")
+        self.assertTrue(self.invoke("memory-interview", action="gaps")["ready"])
+        self.assertIn("user-xác-nhận", (self.root / "memory/me/screening.md").read_text(encoding="utf-8"))
+
+    def test_case_rule_stays_with_its_job(self):
+        self.invoke("memory-interview", action="confirm", category="fee", rule="Chỉ ca này",
+                    scope="job", job="fake-job", reply="đúng")
+        self.assertFalse((self.root / "memory/me/hard-rules.md").exists())
+        self.assertIn("Chỉ ca này", (self.root / "memory/jobs/fake-job/hard-rules.md").read_text(encoding="utf-8"))
+        self.assertIn("fee", self.invoke("memory-interview", action="gaps")["missing_rules"])
 

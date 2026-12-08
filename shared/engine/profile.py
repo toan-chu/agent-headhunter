@@ -3,6 +3,7 @@
 import json
 from urllib.parse import urlsplit
 
+from .memory_io import confirmed_notes
 from .workspace import private_path
 
 
@@ -13,6 +14,15 @@ def _host(value):
     if url.scheme != "https" or not url.hostname or url.username or url.password:
         return None
     return url.hostname.removeprefix("www.").lower()
+
+
+def cv_folder(root):
+    result = None
+    for row in confirmed_notes(private_path(root, "memory", "me", "profile.md")):
+        if row.get("kind") == "profile" and row.get("field") == "cv_folder":
+            folder = row.get("folder", row.get("text"))
+            result = (root / folder).resolve() if isinstance(folder, str) and folder.strip() else None
+    return result
 
 
 def require_site(root, host):

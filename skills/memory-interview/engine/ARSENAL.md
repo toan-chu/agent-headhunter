@@ -2,4 +2,4 @@
 
 Generated from module docstrings. Do not edit by hand.
 
-- `run.py` — Read confirmed hard rules, repeat a proposal and save it after an explicit reply.
+- `run.py` — Track confirmed teaching, readiness and scoped hard rules for recruiting.

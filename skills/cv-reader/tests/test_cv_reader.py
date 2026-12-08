@@ -1,13 +1,53 @@
+import io
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
 
 from shared.engine.file_reader import ToolMissing, read_document
+from shared.engine.run_log import command
 from shared.engine.workspace import read_json
-from shared.tests.skill_fixture import SkillFixture
+from shared.tests.skill_fixture import SkillFixture, intake_approval
+from shared.tests.test_rate_limit import FakeClock
 
 
 class CVTests(SkillFixture):
+    def test_external_cv_folder_is_read_only_and_sources_merge_by_profile(self):
+        repo = Path(__file__).resolve().parents[3]
+        shutil.copyfile(repo / ".gitignore", self.root / ".gitignore")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        folder = Path(self.enterContext(TemporaryDirectory()))
+        (folder / "archive").mkdir()
+        cv = folder / "archive" / "cv-local.txt"
+        original = b"Warehouse Shift Supervisor 2017-2024\n- Scheduled shifts for 40 staff.\nhttps://www.linkedin.com/in/fake-op/"
+        cv.write_bytes(original)
+        self.invoke("memory-interview", action="teach", field="cv_folder", text="Kho CV da chon",
+                    folder=str(folder), reply="correct")
+        self.invoke("jd-intake", job="warehouse", jd="Warehouse Lead\nRequirements:\n- shifts", **intake_approval())
+        started = command(self.root, "new", {"job": "warehouse", "work": "tim-nguon"})
+        payload = {"run": started["run"], "job": "warehouse"}
+        initial = self.invoke("cv-reader", action="source", **payload)
+        self.assertEqual(len(initial["results"]), 1)
+        candidate = initial["results"][0]["candidate"]
+        self.assertEqual(initial["results"][0]["score"], 100)
+        self.assertEqual(cv.read_bytes(), original)
+        self.assertEqual(list(self.root.rglob(cv.name)), [])
+
+        html = b'<a class="result__a" href="https://linkedin.com/in/fake-op/?trk=fake">Fake profile</a>'
+        plan = self.invoke("web-sourcing", action="propose", triangle={"vendor": ["Sample supplier"]}, **payload)
+        with FakeClock().patch(), patch("shared.engine.duckduckgo.urlopen", return_value=io.BytesIO(html)):
+            matched = self.invoke("web-sourcing", action="search", approval_id=plan["queries"][0]["approval_id"],
+                                  reply="duyệt", **payload)
+        self.assertEqual(matched["results"][0]["candidate"], candidate)
+        report = read_json(Path(started["path"]) / "draft/lượt-1/sourcing.json")
+        self.assertEqual(list(report), [candidate])
+        self.assertEqual({row["source"] for row in report[candidate]}, {"Kho CV", "DuckDuckGo"})
+        visible = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], cwd=self.root)
+        self.assertEqual(visible.splitlines(), [b".gitignore", b"config/settings.example.json"])
+
     def test_formats_with_offline_documents_and_merge_by_contact(self):
         inbox = self.root / "memory/inbox"
         inbox.mkdir(parents=True)

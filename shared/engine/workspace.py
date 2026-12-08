@@ -54,11 +54,13 @@ def write_json(path, value):
 
 
 @contextmanager
-def workspace_lock(root):
+def workspace_lock(root, *, scope=None):
     state = settings(root)["state_paths"]["workspace_lock"]
     if not state.startswith(".local/"):
         raise ValueError("Khóa trạng thái phải nằm trong .local/.")
     database = private_path(root, ".local", state.removeprefix(".local/"))
+    if scope is not None:
+        database = database.with_name(f"{database.stem}-{key(scope)}{database.suffix}")
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=15)) as connection:
         with connection:

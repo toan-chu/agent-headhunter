@@ -10,12 +10,15 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from shared.engine.anonymize import anonymize
 from shared.engine.community_pack import validate_pack
 from shared.engine.memory_io import append_note
+from shared.engine.run_log import skill_artifact
 from shared.engine.workspace import atomic_output, private_path, settings, workspace_lock
 
 
 def run(data, root):
     action = data["action"]
     if action == "lesson":
+        if "_run_dir" in data:
+            raise ValueError("Bài học theo run phải đọc lại và xác nhận qua run_log.")
         if data.get("confirmed") is not True:
             raise ValueError("Cho user xem lại bài học trước khi lưu.")
         append_note(private_path(root, "memory"), "me/lessons.md", data["lesson"], source="user-xác-nhận")
@@ -35,7 +38,7 @@ def run(data, root):
     email = settings(root)["share"]["email_to"].strip()
     if email and not re.fullmatch(r"[^@\s,;?]+@[^@\s,;?]+\.[^@\s,;?]+", email):
         raise ValueError("Địa chỉ nhận bản nháp không hợp lệ.")
-    target = private_path(root, "memory", "share", manifest["name"] + ".zip")
+    target = skill_artifact(root, data, manifest["name"] + ".zip", "share")
     contents = {"manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2), **notes}
     with workspace_lock(root):
         if target.is_file():
@@ -54,7 +57,7 @@ def run(data, root):
                             "body": "Bạn vui lòng xem gói kinh nghiệm trong file đính kèm."}, quote_via=quote)
         uri = f"mailto:{quote(email, safe='@')}?{params}"
         result.update(mailto=uri, attachment="Kéo file ZIP vào email nháp rồi tự bấm gửi.")
-        if data.get("open_draft") is True:
+        if data.get("open_draft") is True and "_run_dir" not in data:
             result["draft_opened"] = webbrowser.open(uri)
     return result
 

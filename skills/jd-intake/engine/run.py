@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from shared.engine.file_reader import read_document
@@ -82,13 +83,29 @@ def _add_engagement(scorecard, path, supplied):
 
 
 def run(data, root):
+    jd = (data["jd"] if "jd" in data else read_document(root / data["jd_path"])).strip()
+    if not jd:
+        raise ValueError("Cần nội dung JD.")
+    if not data.get("job"):
+        title = data.get("title") or jd.splitlines()[0]
+        ascii_title = unicodedata.normalize("NFKD", title.casefold().replace("đ", "d")).encode("ascii", "ignore").decode()
+        proposed = re.sub(r"[^a-z0-9]+", "-", ascii_title).strip("-")[:64].rstrip("-") or "vi-tri"
+        try:
+            key(proposed)
+        except ValueError:
+            proposed = f"job-{proposed}"
+        if private_path(root, "memory", "jobs", proposed).exists():
+            stem = proposed[:55].rstrip("-")
+            counter = 2
+            while private_path(root, "memory", "jobs", f"{stem}-{counter}").exists():
+                counter += 1
+            proposed = f"{stem}-{counter}"
+        return {"state": "awaiting_job", "suggested_job": proposed, "needs_confirmation": True,
+                "question": f"Dùng mã {proposed} cho ca này được không?"}
     job = key(data["job"])
     path = private_path(root, "memory", "jobs", job, "scorecard.json")
     engagement = data.get("engagement", {})
-    jd = (data["jd"] if "jd" in data else read_document(root / data["jd_path"])).strip()
     criteria = data.get("criteria") or _criteria(jd)
-    if not jd:
-        raise ValueError("Cần nội dung JD.")
     confirmed = data.get("confirmed") is True
     note = "Nháp từ JD, chưa đối chiếu bối cảnh."
     if confirmed:

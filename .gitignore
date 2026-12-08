@@ -1,6 +1,9 @@
 /memory/*
 !/memory/.gitkeep
 !/memory/README.md
+/run/*
+!/run/.gitkeep
+!/run/README.md
 /.local/
 /config/settings.json
 /handoff/archive/chay-thu/

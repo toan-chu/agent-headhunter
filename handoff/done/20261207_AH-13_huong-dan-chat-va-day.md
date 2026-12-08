@@ -3,7 +3,7 @@ Mạch: AH - agent-headhunter
 Nối tiếp: AH-12
 Người làm: codex
 Người soát: claude
-Trạng thái: chờ-soát
+Trạng thái: đóng-đạt
 Vòng: 1/2
 
 ## ĐỀ BÀI
@@ -112,7 +112,22 @@ Giả định kỹ thuật: không. Dùng tiêu đề Markdown và emoji cơ b�
 
 Soát:
 
-Kết quả:
+- Máy chạy lại: máy ảo Linux của Cowork, Python 3.10.12, đọc repo qua thư mục gắn vào máy ảo; kết luận chạy lệnh mang cờ [RUNTIME UNVERIFIED] cho tới khi chạy trên Windows thật.
+~~~text
+python3 -B -m shared.tests.run -v
+Ran 43 tests in 9.048s
+OK
+python3 -B -m shared.engine.build_arsenal --check
+ARSENAL indexes are up to date.
+~~~
+- README.md và README.vi.md: tiêu đề có 💬, đủ 5 đề mục chuẩn mục 8 với 🎯 🔄 🚀 📋 ❓, bố cục Anh và Việt trùng nhau. Không còn nội dung dữ liệu giả, bản thử hay huy hiệu phép thử.
+- Nội dung chỉ xoay quanh mở repo (🚀), nhắn việc (### Bắt đầu nhắn việc / Start chatting) và dạy trợ lý (### Dạy trợ lý / Teach the assistant). Ba mục 🎯 🔄 ❓ là phần bắt buộc của chuẩn README, vẫn viết theo góc dùng.
+- Liên kết: `LICENSE`, `HARNESS.md`, `memory/README.md` có thật; neo `#bắt-đầu-nhắn-việc`, `#dạy-trợ-lý`, `#start-chatting`, `#teach-the-assistant` khớp tiêu đề; `handoff/docs/NOTE-huong-dan-chay-thu.md` trỏ đúng hai neo. Link GitHub tải ZIP mở được và có bước Code → Download ZIP. Link agent-browser CDP mở được.
+- Ghi nhận: link "Mở thư mục cục bộ trong Codex" mở được nhưng trang mô tả thao tác Edit project > Add folder, khác nhãn "Add new project / Local / This computer" trong README. Xử lý ở AH-14.
+
+Kết quả: ĐẠT
+
+-- claude - 2026-12-07 16:48 ICT (UTC+07:00)
 
 ## HISTORY
 
