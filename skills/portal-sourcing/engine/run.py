@@ -6,7 +6,8 @@ import re
 from urllib.parse import unquote
 
 from shared.engine.browser import ChromeTab, FORBIDDEN, OPERATIONS, READS, exact_https, find_ref
-from shared.engine.memory_io import CONFIRMED, _append, confirmed_notes
+from shared.engine.memory_io import _append, confirmed_notes
+from shared.engine.replies import affirms
 from shared.engine.profile import require_site
 from shared.engine.rate_limit import SourcingStopped, sourcing_budget, verification_required
 from shared.engine.sourcing import CORNERS, approved, match_results, propose, session
@@ -177,12 +178,12 @@ def run(data, root):
         raise ValueError("Chỉ cho xem tab hoặc chạy một bước tuyển dụng từ recipe, không nhận lệnh mạng tự do.")
     filename, recipe_path = _recipe(root, host)
     with workspace_lock(root, scope="sourcing"):
-        if action == "prepare-profile" and data.get("reply", "").strip().casefold() not in CONFIRMED:
+        if action == "prepare-profile" and not affirms(data.get("reply")):
             raise ValueError("Hỏi user có muốn mở cửa sổ để tự đăng nhập trước.")
         if action == "teach":
             definition = _validate_action(data, host)
             step = key(data["step"])
-            if data.get("reply", "").strip().casefold() not in CONFIRMED:
+            if not affirms(data.get("reply")):
                 raise ValueError("Đọc lại thao tác và chờ user xác nhận trước khi lưu recipe.")
             _append(private_path(root, "memory"), filename, "user-xác-nhận", date.today(),
                     {"kind": "portal-step", "site": host, "step": step, "definition": definition})

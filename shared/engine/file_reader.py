@@ -131,7 +131,7 @@ def read_document(path):
             return readers[suffix](path)
         if suffix in {".png", ".jpg", ".jpeg", ".tiff", ".tif", ".bmp"}:
             return _ocr(path)
-        if suffix == ".txt":
+        if suffix in {".txt", ".md", ".markdown"}:
             return path.read_text(encoding="utf-8-sig")
     except (ElementTree.ParseError, KeyError) as error:
         raise ValueError("File không đúng cấu trúc của định dạng đã chọn.") from error

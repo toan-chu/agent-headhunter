@@ -6,18 +6,18 @@ import json
 from pathlib import Path
 import re
 import shutil
-import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from .memory_io import CONFIRMED, _append, confirmed_notes
+from . import cli
+from .memory_io import _append, confirmed_notes
+from .replies import NOT_CLEAR, affirms
 from .sourcing import canonical_profile
 from .workspace import atomic_output, key, private_path, read_json, workspace_lock, write_json
 
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_ID = re.compile(r"\d{8}-\d{4}_[a-z0-9_-]+_[a-z0-9_-]+")
-APPROVALS = {"đạt", "ok", "duyệt", "ok làm đi", "đồng ý", "approved", "approve"}
 SKILLS = {
     "jd-intake": "Bảng tiêu chí đã chốt nếu có",
     "cv-reader": "Chỉ mục hồ sơ ứng viên",
@@ -59,10 +59,6 @@ def _text(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Cần nội dung nguyên văn từ user.")
     return value
-
-
-def _reply(value):
-    return " ".join(_text(value).casefold().split()).rstrip(".!")
 
 
 def _file_name(label):
@@ -172,7 +168,7 @@ def command(root, action, data):
                     _round(directory, state).mkdir(exist_ok=True)
         elif action == "approve" and state["status"] == "awaiting_review":
             reply = _text(data["reply"])
-            if _reply(reply) not in APPROVALS:
+            if not affirms(reply, "approve"):
                 _trace(directory, "Chờ xác nhận rõ", reply=reply)
                 return _result(directory, state, {"question": "Chị duyệt bản này hay muốn em sửa?"})
             output = directory / "output"
@@ -194,9 +190,9 @@ def command(root, action, data):
             state["lesson"] = lesson
             _trace(directory, "Bài học đề xuất", lesson=lesson)
         elif action == "confirm_lesson" and not active and state.get("lesson"):
-            reply = data["reply"]
-            if _reply(reply) not in CONFIRMED:
-                raise ValueError("Chờ user xác nhận bài học.")
+            reply = _text(data["reply"])
+            if not affirms(reply):
+                raise ValueError(f"Chờ user xác nhận bài học. {NOT_CLEAR}")
             memory = private_path(root, "memory")
             path = "me/lessons.md"
             source_run = f"run/{directory.name}/trace.md"
@@ -267,13 +263,12 @@ def skill_artifact(root, payload, filename, *legacy):
 
 
 def main():
-    sys.stdin.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8")
+    cli.setup()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action")
     args = parser.parse_args()
     try:
-        print(json.dumps(command(ROOT, args.action, json.load(sys.stdin)), ensure_ascii=False, indent=2))
+        print(json.dumps(command(ROOT, args.action, cli.load_json()), ensure_ascii=False, indent=2))
     except (OSError, KeyError, TypeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

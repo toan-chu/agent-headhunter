@@ -37,6 +37,22 @@ class InterviewTests(SkillFixture):
         self.assertTrue(self.invoke("memory-interview", action="gaps")["ready"])
         self.assertIn("user-xác-nhận", (self.root / "memory/me/screening.md").read_text(encoding="utf-8"))
 
+    def test_everyday_confirmation_is_kept_verbatim_and_scope_must_match(self):
+        self.invoke("memory-interview", action="teach", field="niche", text="Kho vận", reply="Đúng rồi ạ.")
+        profile = (self.root / "memory/me/profile.md").read_text(encoding="utf-8")
+        self.assertIn('"user_reply": "Đúng rồi ạ."', profile)
+        with self.assertRaises(ValueError):
+            self.invoke("memory-interview", action="teach", field="roles", text="Trưởng ca",
+                        reply="đúng nhưng thêm giám sát")
+        with self.assertRaises(ValueError):
+            self.invoke("memory-interview", action="confirm", category="fee", rule="Phí giả",
+                        scope="all", reply="đúng, chỉ ca này")
+        self.assertFalse((self.root / "memory/me/hard-rules.md").exists())
+        self.invoke("memory-interview", action="confirm", category="fee", rule="Phí giả",
+                    scope="all", reply="Đúng, áp dụng mọi client")
+        rules = (self.root / "memory/me/hard-rules.md").read_text(encoding="utf-8")
+        self.assertIn("Đúng, áp dụng mọi client", rules)
+
     def test_case_rule_stays_with_its_job(self):
         self.invoke("memory-interview", action="confirm", category="fee", rule="Chỉ ca này",
                     scope="job", job="fake-job", reply="đúng")

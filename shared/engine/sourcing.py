@@ -5,11 +5,11 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from .replies import affirms
 from .workspace import private_path, read_json, write_json
 
 
 CORNERS = {"vendor", "client-customer", "competitor", "unmapped"}
-YES = {"duyệt", "đồng ý", "ok", "làm đi", "ok làm đi", "approved", "approve"}
 
 
 def session(payload):
@@ -31,7 +31,7 @@ def propose(root, channel, run_id, item):
 
 
 def approved(root, channel, run_id, token, reply, *, consume=False):
-    if not isinstance(reply, str) or " ".join(reply.casefold().split()).rstrip(".!") not in YES:
+    if not affirms(reply, "approve"):
         raise ValueError("Cần lời duyệt rõ ràng cho đúng thao tác hoặc chuỗi tìm.")
     path = _approval_file(root, channel, run_id)
     pending = read_json(path, {})

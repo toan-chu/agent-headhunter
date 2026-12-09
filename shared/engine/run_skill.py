@@ -4,8 +4,8 @@ import argparse
 import importlib
 import json
 from pathlib import Path
-import sys
 
+from . import cli
 from .run_log import SKILLS, run_in_context
 
 
@@ -25,13 +25,12 @@ def run_skill(root, name, payload):
 
 
 def main():
-    sys.stdin.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8")
+    cli.setup()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skill")
     args = parser.parse_args()
     try:
-        result = run_skill(ROOT, args.skill, json.load(sys.stdin))
+        result = run_skill(ROOT, args.skill, cli.load_json())
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"Chưa chạy được {args.skill}. {error}\n")

@@ -6,14 +6,8 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from shared.engine.file_reader import read_document
+from shared.engine.replies import affirms
 from shared.engine.workspace import key, private_path, read_json, workspace_lock, write_json
-
-
-_APPROVAL = re.compile(
-    r"(?:(?:tôi|chị|anh|em|mình|client|khách hàng) )?(?:xác nhận|chốt)"
-    r"(?: (?:bảng này|tiêu chí này|bảng tiêu chí(?: này)?))?"
-    r"|(?:i |we )?(?:confirm|approve)(?: (?:this|the) scorecard)?"
-)
 
 
 def _business_context(data):
@@ -40,7 +34,7 @@ def _confirmation(data):
     if not isinstance(confirmation, dict) or confirmation.get("by") not in ("user", "client qua user"):
         raise ValueError("Ghi ai xác nhận bảng tiêu chí: user hoặc client qua user.")
     reply = confirmation.get("reply")
-    if not isinstance(reply, str) or not _APPROVAL.fullmatch(" ".join(reply.casefold().split()).rstrip(".!")):
+    if not affirms(reply, "scorecard"):
         raise ValueError("Cần nguyên câu xác nhận rõ, ví dụ 'Tôi xác nhận bảng tiêu chí này'.")
     try:
         at = datetime.fromisoformat(confirmation.get("at", ""))

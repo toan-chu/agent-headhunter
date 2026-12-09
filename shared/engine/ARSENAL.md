@@ -5,6 +5,7 @@ Generated from module docstrings. Do not edit by hand.
 - `anonymize.py` — Remove common contact details and supplied identifiers from preview text.
 - `browser.py` — Talk to one pinned Chrome tab using only the browser operations needed for recruiting.
 - `build_arsenal.py` — Generate the shared and skill ARSENAL.md indexes from module docstrings.
+- `cli.py` — Read JSON from standard input as UTF-8 and keep Vietnamese messages readable in Windows terminals.
 - `community_pack.py` — Validate and import private community learning packs from directories or ZIP files.
 - `duckduckgo.py` — Read one DuckDuckGo HTML result page without opening result websites.
 - `export.py` — Render sourced research notes as private HTML or PowerPoint files.
@@ -12,6 +13,7 @@ Generated from module docstrings. Do not edit by hand.
 - `memory_io.py` — Read private Markdown and append dated notes or learning records with provenance.
 - `profile.py` — Read only user-confirmed recruiting-site origins from private profile notes.
 - `rate_limit.py` — Pace sourcing by channel, enforce hourly and daily limits and pause on verification.
+- `replies.py` — Tell whether a user's verbatim reply clearly confirms or approves, accepting everyday wording.
 - `run_log.py` — Keep private recruiting runs, draft rounds, approvals and lessons with a trace.
 - `run_skill.py` — Run a named recruiting skill locally with a UTF-8 JSON object as input.
 - `sourcing.py` — Bind sourcing approvals to exact actions and join leads with existing CV identities.

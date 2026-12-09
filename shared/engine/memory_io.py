@@ -4,12 +4,13 @@ import argparse
 from datetime import date, datetime
 import json
 from pathlib import Path
-import sys
+
+from . import cli
+from .replies import NOT_CLEAR, affirms
 
 
 SOURCES = ("user-xác-nhận", "agent-suy-ra", "tự-học", "community")
 STATUS_SKILLS = {"outreach", "candidate-match", "portal-sourcing"}
-CONFIRMED = {"đúng", "xác nhận", "correct", "confirm", "yes"}
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -76,8 +77,8 @@ def append_note(memory_root, filename, text, *, source, on=None):
 
 
 def _record_hard_rule(memory_root, filename, category, text, reply):
-    if not isinstance(reply, str) or reply.strip().casefold() not in CONFIRMED:
-        raise ValueError("Đọc lại quy tắc và chờ user xác nhận rõ.")
+    if not affirms(reply, "rule"):
+        raise ValueError(f"Đọc lại quy tắc. {NOT_CLEAR}")
     _append(memory_root, filename, "user-xác-nhận", date.today(),
             {"text": f"{category}: {text}", "user_reply": reply}, interview=True)
 
@@ -109,9 +110,7 @@ def record_status(memory_root, filename, status, *, user_reply=None, at=None):
 
 
 def main():
-    # Pipes use UTF-8 on both platforms, including Windows terminals.
-    sys.stdin.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8")
+    cli.setup()
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("read").add_argument("file")
@@ -129,9 +128,9 @@ def main():
         if args.command == "read":
             print(read_memory(root, args.file), end="")
         elif args.command == "append":
-            append_note(root, args.file, json.load(sys.stdin), source=args.source, on=args.on)
+            append_note(root, args.file, cli.load_json(), source=args.source, on=args.on)
         else:
-            reply = json.load(sys.stdin) if args.value == "graduated" else None
+            reply = cli.load_json() if args.value == "graduated" else None
             record_status(root, args.file, args.value, user_reply=reply, at=args.at)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")

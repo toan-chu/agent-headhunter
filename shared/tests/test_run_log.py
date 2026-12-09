@@ -60,6 +60,16 @@ class RunTests(SkillFixture):
         self.assertEqual(len(records), 1)
         self.assertIn(f"run/{context['run']}/trace.md", records[0])
 
+    def test_pasted_markdown_jd_reaches_intake_and_everyday_approval_publishes(self):
+        started = command(self.root, "new", {"work": "nhan-jd", "files": [
+            {"name": "jd.md", "text": "Quản lý kho giả\n\nYêu cầu:\n- Kinh nghiệm WMS"}]})
+        context = {"run": started["run"]}
+        draft = self.invoke("jd-intake", job="fake", jd_path=f"run/{started['run']}/input/jd.md", **context)
+        self.assertEqual(draft["criteria"][0]["label"], "Kinh nghiệm WMS")
+        command(self.root, "review", context)
+        self.assertTrue(command(self.root, "approve", {**context, "reply": "chưa duyệt"})["question"])
+        self.assertEqual(command(self.root, "approve", {**context, "reply": "Duyệt nhé chị"})["state"], "approved")
+
     def test_run_privacy_rules_allow_only_readme_and_placeholder(self):
         repo = Path(__file__).resolve().parents[2]
         shutil.copyfile(repo / ".gitignore", self.root / ".gitignore")

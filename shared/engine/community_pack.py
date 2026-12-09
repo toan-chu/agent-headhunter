@@ -8,6 +8,7 @@ import re
 import tempfile
 from zipfile import BadZipFile, ZipFile
 
+from .cli import setup
 from .memory_io import append_note
 
 
@@ -103,6 +104,7 @@ def import_pack(source, memory_root):
 
 
 def main():
+    setup()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("import",))
     parser.add_argument("package", type=Path)

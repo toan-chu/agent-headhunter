@@ -4,9 +4,9 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 import shutil
-import sys
 from tempfile import TemporaryDirectory
 
+from .cli import setup
 from .workspace import key
 
 
@@ -70,7 +70,7 @@ def create_trial(root, name=None):
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+    setup()
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     new = commands.add_parser("new", help="Tạo bản thử mới.")

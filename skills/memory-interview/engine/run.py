@@ -3,8 +3,9 @@
 from datetime import date
 import json
 
-from shared.engine.memory_io import CONFIRMED, _append, _record_hard_rule, append_note, confirmed_notes
+from shared.engine.memory_io import _append, _record_hard_rule, append_note, confirmed_notes
 from shared.engine.profile import _host
+from shared.engine.replies import NOT_CLEAR, affirms, scope_of
 from shared.engine.workspace import key, private_path, workspace_lock
 
 
@@ -61,13 +62,15 @@ def _gaps(memory, step=None):
 
 
 def _teach(data, memory, root):
-    text = data.get("text", "").strip()
-    if not text or data.get("reply", "").strip().casefold() not in CONFIRMED:
-        raise ValueError("Cần nội dung và lời xác nhận của user.")
+    text, reply = data.get("text", "").strip(), data.get("reply")
+    if not text:
+        raise ValueError("Cần nội dung user vừa dạy.")
+    if not affirms(reply):
+        raise ValueError(NOT_CLEAR)
     field, step = data.get("field"), data.get("step")
     if field in PROFILE and step is None:
         file = "me/profile.md"
-        payload = {"kind": "profile", "field": field, "text": text}
+        payload = {"kind": "profile", "field": field, "text": text, "user_reply": reply}
         if field == "cv_folder":
             supplied = data.get("folder", text)
             if supplied is None or (isinstance(supplied, str) and supplied.casefold().strip() in {"chưa có", "none", "no folder"}):
@@ -83,7 +86,7 @@ def _teach(data, memory, root):
     elif field is None and type(step) is int and 1 <= step <= len(STEPS):
         file = f"me/{STEPS[step - 1][0]}.md"
         with workspace_lock(root):
-            payload = {"step": step, "text": text}
+            payload = {"step": step, "text": text, "user_reply": reply}
             if file != "me/process.md":
                 _append(memory, file, "user-xác-nhận", date.today(), payload)
             _append(memory, "me/process.md", "user-xác-nhận", date.today(), {"kind": "learned-step", **payload})
@@ -103,7 +106,7 @@ def run(data, root):
         return _teach(data, memory, root)
     if action == "profile-site":
         name, active = data["name"].strip(), data.get("active", True)
-        if not name or type(active) is not bool or not _host(data["site_url"]) or data.get("reply", "").strip().casefold() not in CONFIRMED:
+        if not name or type(active) is not bool or not _host(data["site_url"]) or not affirms(data.get("reply")):
             raise ValueError("Cần tên và URL HTTPS của trang cùng xác nhận rõ từ user.")
         site = {"site_url": data["site_url"], "name": name, "active": active}
         append_note(memory, "me/profile.md", json.dumps(site, ensure_ascii=False), source="user-xác-nhận")
@@ -117,6 +120,10 @@ def run(data, root):
         if action == "propose":
             return {"category": category, "rule": rule,
                     "question": f'Tôi hiểu là “{rule}”. Chị xác nhận đúng và dùng cho mọi client hay chỉ ca này?'}
+        stated = scope_of(data.get("reply"))
+        if stated is not None and stated != scope:
+            raise ValueError("Lời user và scope gửi vào nói hai phạm vi khác nhau. "
+                             "Hỏi lại luật này dùng cho mọi client hay chỉ ca này.")
         if scope == "all":
             file = "me/hard-rules.md"
         elif scope == "job":
@@ -127,9 +134,15 @@ def run(data, root):
         return {"saved": f"memory/{file}", "rule": rule, "scope": scope}
     if action in {"note", "inference"}:
         source = "agent-suy-ra" if action == "inference" else "user-xác-nhận"
-        if action == "note" and data.get("reply", "").strip().casefold() not in CONFIRMED:
-            raise ValueError("Chờ user xác nhận cách hiểu ghi chú.")
-        append_note(memory, "me/lessons.md", data["text"], source=source)
+        if action == "note":
+            if not affirms(data.get("reply")):
+                raise ValueError(f"Chờ user xác nhận cách hiểu ghi chú. {NOT_CLEAR}")
+            if not isinstance(data.get("text"), str) or not data["text"].strip():
+                raise ValueError("A memory note cannot be empty.")
+            _append(memory, "me/lessons.md", source, date.today(),
+                    {"text": data["text"], "user_reply": data["reply"]})
+        else:
+            append_note(memory, "me/lessons.md", data["text"], source=source)
         if action == "note" and data.get("inbox_file"):
             original = private_path(root, "memory", "inbox", data["inbox_file"])
             inbox = private_path(root, "memory", "inbox")

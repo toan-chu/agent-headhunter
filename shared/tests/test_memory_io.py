@@ -95,7 +95,8 @@ class MemoryTests(unittest.TestCase):
         repo = self.memory.parent
         engine = repo / "shared" / "engine"
         engine.mkdir(parents=True)
-        shutil.copyfile(memory_io.__file__, engine / "memory_io.py")
+        for module in ("memory_io.py", "cli.py", "replies.py"):
+            shutil.copyfile(Path(memory_io.__file__).with_name(module), engine / module)
         command = [sys.executable, "-B", "-m", "shared.engine.memory_io"]
         filename = "me/lessons.md"
         note = "Ghi chú có dấu"
