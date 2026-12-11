@@ -1,4 +1,4 @@
-from shared.tests.skill_fixture import SkillFixture
+from tests.skill_fixture import SkillFixture
 
 
 class PipelineTests(SkillFixture):
@@ -11,4 +11,3 @@ class PipelineTests(SkillFixture):
             self.invoke("pipeline", action="progress", job="fake-role", stage="screening", confirmed=True, **common)
         result = self.invoke("pipeline", action="week", on="2026-12-07")
         self.assertEqual(result["activity"], [{"job": "fake-role", "stage": "screening", "count": 1}])
-

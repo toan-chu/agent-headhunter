@@ -1,0 +1,2 @@
+# Official Python SDK for the optional MCP server.
+mcp==2.3.0

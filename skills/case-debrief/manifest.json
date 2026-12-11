@@ -1,8 +1,0 @@
-{
-  "name": "case-debrief",
-  "status": "learning",
-  "TÔI ĂN GÌ": "Ghi chú ca, bài học đề xuất và địa chỉ chia sẻ tùy chọn trong cấu hình riêng.",
-  "TÔI NHẢ GÌ": "Bài học trong memory/. Nếu user duyệt chia sẻ, một ZIP riêng và email nháp mailto nếu có địa chỉ.",
-  "TÔI CẦN AI": "user xác nhận bài học, duyệt bản đã ẩn danh, tự đính kèm và gửi.",
-  "TÔI DỪNG KHI": "Còn dữ liệu có thể nhận diện, user chưa duyệt bản xem trước hoặc chưa có địa chỉ để mở nháp."
-}

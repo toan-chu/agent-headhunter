@@ -7,11 +7,11 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
 
-from shared.engine.file_reader import ToolMissing, read_document
-from shared.engine.run_log import command
-from shared.engine.workspace import read_json
-from shared.tests.skill_fixture import SkillFixture, intake_approval
-from shared.tests.test_rate_limit import FakeClock
+from engine.file_reader import ToolMissing, read_document
+from engine.run_log import command
+from engine.workspace import read_json
+from tests.skill_fixture import SkillFixture, intake_approval
+from tests.test_rate_limit import FakeClock
 
 
 class CVTests(SkillFixture):
@@ -38,7 +38,7 @@ class CVTests(SkillFixture):
 
         html = b'<a class="result__a" href="https://linkedin.com/in/fake-op/?trk=fake">Fake profile</a>'
         plan = self.invoke("web-sourcing", action="propose", triangle={"vendor": ["Sample supplier"]}, **payload)
-        with FakeClock().patch(), patch("shared.engine.duckduckgo.urlopen", return_value=io.BytesIO(html)):
+        with FakeClock().patch(), patch("engine.duckduckgo.urlopen", return_value=io.BytesIO(html)):
             matched = self.invoke("web-sourcing", action="search", approval_id=plan["queries"][0]["approval_id"],
                                   reply="duyệt", **payload)
         self.assertEqual(matched["results"][0]["candidate"], candidate)
@@ -80,15 +80,15 @@ class CVTests(SkillFixture):
         for ext, expected in {"pdf": "PDF CV", "xlsx": "Spreadsheet CV", "msg": "Outlook CV"}.items():
             fixture = self.root / f"fake.{ext}"
             fixture.touch()
-            with self.subTest(ext=ext), patch("shared.engine.file_reader.import_module", side_effect=readers.__getitem__):
+            with self.subTest(ext=ext), patch("engine.file_reader.import_module", side_effect=readers.__getitem__):
                 self.assertIn(expected, read_document(fixture))
-        with patch("shared.engine.file_reader.import_module", side_effect=ImportError):
+        with patch("engine.file_reader.import_module", side_effect=ImportError):
             with self.assertRaisesRegex(ToolMissing, r"pip install pypdf"):
                 read_document(self.root / "fake.pdf")
         image = self.root / "fake.png"
         image.touch()
-        with patch("shared.engine.file_reader._program", return_value="ocr"), patch(
-            "shared.engine.file_reader._run", side_effect=["eng\nvie", "Scan CV"]
+        with patch("engine.file_reader._program", return_value="ocr"), patch(
+            "engine.file_reader._run", side_effect=["eng\nvie", "Scan CV"]
         ) as command:
             self.assertEqual(read_document(image), "Scan CV")
             self.assertIn("eng+vie", command.call_args.args[0])
@@ -99,8 +99,7 @@ class CVTests(SkillFixture):
             out = Path(command[command.index("--outdir") + 1])
             (out / "fake.txt").write_text("Legacy CV", encoding="utf-8")
             return ""
-        with patch("shared.engine.file_reader._program", return_value="office"), patch(
-            "shared.engine.file_reader._run", side_effect=convert
+        with patch("engine.file_reader._program", return_value="office"), patch(
+            "engine.file_reader._run", side_effect=convert
         ):
             self.assertEqual(read_document(legacy), "Legacy CV")
-

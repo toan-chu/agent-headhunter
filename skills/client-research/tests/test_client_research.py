@@ -1,7 +1,7 @@
 import importlib.util
 from zipfile import ZipFile
 
-from shared.tests.skill_fixture import SkillFixture
+from tests.skill_fixture import SkillFixture
 
 
 class ResearchTests(SkillFixture):
@@ -23,4 +23,3 @@ class ResearchTests(SkillFixture):
             result = self.invoke("client-research", **data)
             with ZipFile(self.root / result["file"]) as archive:
                 self.assertIn(b"Fake fact", archive.read("ppt/slides/slide2.xml"))
-

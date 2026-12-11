@@ -1,16 +1,21 @@
 /memory/*
-!/memory/.gitkeep
 !/memory/README.md
-/run/*
-!/run/.gitkeep
-!/run/README.md
+/run/
+/runs/
 /.local/
+/.venv/
+/.agents/skills/
+/.claude/skills/
+/.codex/config.toml
+/.mcp.json
+/.env
+/.env.*
+!/.env.example
 /config/settings.json
 /handoff/archive/chay-thu/
-/handoff/shots/*.gif
+/docs/shots/*.gif
 
 __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
-

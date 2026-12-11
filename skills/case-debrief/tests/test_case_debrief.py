@@ -1,8 +1,8 @@
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from shared.engine.community_pack import import_pack
-from shared.tests.skill_fixture import SkillFixture
+from engine.community_pack import import_pack
+from tests.skill_fixture import SkillFixture
 
 
 class DebriefTests(SkillFixture):
@@ -29,4 +29,3 @@ class DebriefTests(SkillFixture):
         self.assertTrue(import_pack(archive_path, self.root / "memory").is_dir())
         repeated = self.invoke("case-debrief", action="share", approved=True, preview_id=preview["preview_id"], **payload)
         self.assertEqual(repeated["zip"], result["zip"])
-
