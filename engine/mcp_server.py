@@ -2,11 +2,12 @@
 
 import argparse
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 
 ROOT = Path(__file__).resolve().parents[1]
 Step = Literal["intake", "add_profiles", "prepare", "sourcing_plan", "progress"]
+ApprovalTarget = Literal["criteria", "shortlist"]
 _RESTRICTED = {
     "approval", "approve", "approved", "confirm", "confirmed", "confirmation",
     "cwd", "file", "files", "password", "path", "reply", "root", "token", "uri",
@@ -31,7 +32,9 @@ def _has_restricted_input(value: object) -> bool:
 def create_server(root: Path) -> Any:
     """Register the allowed operations with the workspace determined by the server."""
     from mcp.server import MCPServer
+    from mcp.server.mcpserver import AcceptedElicitation, Context, Elicit, ElicitationResult, Resolve
     from mcp.types import ToolAnnotations
+    from pydantic import BaseModel, Field
 
     from .case import dispatch
     from .skill_catalog import discover_skills
@@ -50,6 +53,63 @@ def create_server(root: Path) -> Any:
                 "status": "blocked",
                 "reason": "Không thực hiện được thao tác. Kiểm tra mã ca, dữ liệu và bước đang chờ.",
             }
+
+    class ApprovalReply(BaseModel):
+        """The user's words in the approval form."""
+
+        reply: str = Field(title="Lời xác nhận", max_length=1000)
+
+    def approval_pending(status: dict[str, Any], target: ApprovalTarget, version: int) -> bool:
+        """Check that this version is currently waiting for the requested decision."""
+        if version < 1 or status.get("status") != "needs_review" or not status.get("approval_command"):
+            return False
+        if target == "criteria":
+            return (
+                status.get("state") == "working" and not status.get("criteria_approved")
+                and status.get("criteria_version") == version
+            )
+        return status.get("state") == "awaiting_review" and status.get("round") == version
+
+    def ask_for_approval(
+        run: str, target: ApprovalTarget, version: int, ctx: Context,
+    ) -> Elicit[ApprovalReply] | ApprovalReply:
+        """Ask only an elicitation-capable host and only for a pending version."""
+        capabilities = ctx.client_capabilities
+        elicitation = capabilities.elicitation if capabilities else None
+        if elicitation is None or (elicitation.form is None and elicitation.url is not None):
+            return ApprovalReply(reply="")
+        state = case_call("status", {"run": run})
+        if not approval_pending(state, target, version):
+            return ApprovalReply(reply="")
+        if target == "criteria":
+            prompt = f"Ca {run}. Chốt bảng tiêu chí phiên bản {version}? Gõ Xác nhận bảng tiêu chí nếu đồng ý."
+        else:
+            prompt = f"Ca {run}. Duyệt bản nháp lượt {version}? Gõ Duyệt bản này nếu đồng ý."
+        return Elicit(prompt, ApprovalReply)
+
+    @server.tool(annotations=local_write)
+    def request_case_approval(
+        run: str,
+        target: ApprovalTarget,
+        version: Annotated[int, Field(strict=True, ge=1)],
+        answer: Annotated[ElicitationResult[ApprovalReply], Resolve(ask_for_approval)],
+    ) -> dict[str, Any]:
+        """Mời người dùng xác nhận trong ứng dụng sau khi đã trình đúng bảng tiêu chí hoặc lượt nháp."""
+        state = case_call("status", {"run": run})
+        if state.get("status") == "blocked":
+            return state
+        if not approval_pending(state, target, version):
+            return {"status": "blocked", "run": run, "reason": "Phiên bản này không còn chờ duyệt. Xem lại ca hiện tại."}
+        pending = {"status": "needs_review", "run": run, "target": target, "version": version}
+        if not isinstance(answer, AcceptedElicitation):
+            return {**pending, "reason": "Lời mời xác nhận đã bị từ chối hoặc đóng."}
+        if not answer.data.reply.strip():
+            return {
+                **pending,
+                "approval_command": state["approval_command"],
+                "reason": "Chưa có lời duyệt trực tiếp trong ứng dụng.",
+            }
+        return case_call("approve", {"run": run, "target": target, "version": version, "reply": answer.data.reply})
 
     @server.tool(annotations=local_read)
     def list_skills() -> dict[str, Any]:

@@ -108,7 +108,12 @@ async def main():
             await client.initialize()
             tools = await client.list_tools()
             names = {tool.name for tool in tools.tools}
-            assert names == {"list_skills", "start_case", "case_status", "run_case_step", "review_case", "revise_case"}, names
+            assert names == {
+                "list_skills", "start_case", "case_status", "run_case_step",
+                "review_case", "revise_case", "request_case_approval",
+            }, names
+            approval = next(tool for tool in tools.tools if tool.name == "request_case_approval")
+            assert set(approval.input_schema["properties"]) == {"run", "target", "version"}, approval
             result = await client.call_tool("list_skills")
             assert not result.is_error, result
             assert result.structured_content["skills"][0]["name"] == "sample", result
@@ -126,35 +131,141 @@ async def main():
             result = await client.call_tool("case_status", {"run": "missing-case"})
             assert result.structured_content["status"] == "blocked", result
             assert "synthetic private exception" not in str(result), result
+            result = await client.call_tool("request_case_approval", {
+                "run": "sample-case", "target": "criteria", "version": 2,
+            })
+            assert result.structured_content["status"] == "needs_review", result
+            assert result.structured_content["approval_command"].endswith("sample-case criteria 2"), result
+            result = await client.call_tool("request_case_approval", {
+                "run": "sample-case", "target": "criteria", "version": 2, "reply": "Xác nhận bảng tiêu chí",
+            })
+            assert result.is_error or result.structured_content["status"] == "needs_review", result
+            assert not (project / "approval-sample-case").exists()
 
 
 asyncio.run(main())
 """
 
+_INTERACTIVE_CLIENT = """
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from mcp.client import Client
+from mcp.client.stdio import StdioServerParameters
+from mcp.types import ElicitResult
+
+
+async def main():
+    project = Path(sys.argv[1])
+    launch = json.loads(sys.argv[2])["mcpServers"]["agent-headhunter"]
+    launch.pop("type")
+    prompts = []
+    chosen = ElicitResult(action="decline")
+
+    async def confirm(context, params):
+        assert params.mode == "form", params
+        prompts.append(params.message)
+        if "changed-case" in params.message:
+            (project / "change-version").touch()
+        return chosen
+
+    async with Client(
+        StdioServerParameters(cwd=project.parent, **launch),
+        mode=sys.argv[3], elicitation_callback=confirm, read_timeout_seconds=10,
+    ) as client:
+        async def request(run="sample-case", target="criteria", version=2):
+            result = await client.call_tool("request_case_approval", {
+                "run": run, "target": target, "version": version,
+            })
+            assert not result.is_error, result
+            return result.structured_content
+
+        stale = await request(version=1)
+        assert stale["status"] == "blocked" and not prompts, stale
+        declined = await request()
+        assert declined["status"] == "needs_review" and len(prompts) == 1, declined
+        assert "approval_command" not in declined, declined
+        assert "sample-case" in prompts[-1] and "phiên bản 2" in prompts[-1], prompts
+        chosen = ElicitResult(action="cancel")
+        cancelled = await request()
+        assert cancelled["status"] == "needs_review" and len(prompts) == 2, cancelled
+        chosen = ElicitResult(action="accept", content={"reply": " "})
+        empty = await request()
+        assert empty["status"] == "needs_review" and len(prompts) == 3, empty
+        assert not (project / "approval-sample-case").exists()
+        direct_words = "Xác nhận bảng tiêu chí"
+        chosen = ElicitResult(action="accept", content={"reply": direct_words})
+        changed = await request(run="changed-case")
+        assert changed["status"] == "blocked" and len(prompts) == 4, changed
+        assert not (project / "approval-changed-case").exists()
+        accepted = await request()
+        assert accepted["status"] == "ok" and len(prompts) == 5, accepted
+        assert (project / "approval-sample-case").read_text(encoding="utf-8") == direct_words
+        chosen = ElicitResult(action="accept", content={"reply": "Duyệt bản này"})
+        accepted = await request(run="shortlist-case", target="shortlist", version=3)
+        assert accepted["status"] == "ok" and len(prompts) == 6, accepted
+        assert "lượt 3" in prompts[-1], prompts
+
+
+asyncio.run(main())
+"""
+
+_CASE_FIXTURE = """
+def dispatch(root, action, data):
+    if action == "start" and data == {"jd": "Vị trí tuyển mẫu", "language": "vi"}:
+        return {"status": "ok", "run": "sample-case"}
+    run = data.get("run")
+    if run == "missing-case":
+        raise OSError("synthetic private exception")
+    target = "shortlist" if run == "shortlist-case" else "criteria"
+    current = 3 if target == "shortlist" or (run == "changed-case" and (root / "change-version").exists()) else 2
+    if action == "status":
+        return {
+            "status": "needs_review",
+            "run": run,
+            "state": "awaiting_review" if target == "shortlist" else "working",
+            "criteria_approved": target == "shortlist",
+            "criteria_version": current,
+            "round": current,
+            "approval_command": f"python -B -m engine.case approve {run} {target} {current}",
+        }
+    if action == "approve":
+        if data["target"] != target or data["version"] != current:
+            raise ValueError("stale fixture version")
+        (root / f"approval-{run}").write_text(data["reply"], encoding="utf-8")
+    return {"status": "ok"}
+"""
+
 
 @unittest.skipUnless(importlib.util.find_spec("mcp"), "Install requirements-mcp.txt for the stdio test.")
 class MCPTransportTests(unittest.TestCase):
-    def test_real_stdio_transport_with_a_fixture_workspace(self) -> None:
+    def _run_client(self, script: str, *args: str) -> None:
         with tempfile.TemporaryDirectory(prefix="headhunter MCP ") as directory:
             project = Path(directory)
             package = project / "engine"
             package.mkdir()
             for name in ("mcp_server.py", "skill_catalog.py"):
                 shutil.copyfile(ROOT / "engine" / name, package / name)
-            (package / "case.py").write_text(
-                "def dispatch(root, action, data):\n"
-                "    if action == 'start' and data == {'jd': 'Vị trí tuyển mẫu', 'language': 'vi'}:\n"
-                "        return {'status': 'ok', 'run': 'sample-case'}\n"
-                "    if action == 'status':\n"
-                "        raise OSError('synthetic private exception')\n"
-                "    return {'status': 'ok'}\n",
-                encoding="utf-8",
-            )
+            (package / "case.py").write_text(_CASE_FIXTURE, encoding="utf-8")
             skill = project / "skills" / "sample" / "SKILL.md"
             skill.parent.mkdir(parents=True)
             skill.write_text(SKILL, encoding="utf-8")
             child = subprocess.run(
-                [sys.executable, "-B", "-c", _CLIENT, str(project), mcp_config(project, "claude", sys.executable)],
-                capture_output=True, text=True, encoding="utf-8", timeout=30,
+                [
+                    sys.executable, "-B", "-X", "utf8", "-c", script, str(project),
+                    mcp_config(project, "claude", sys.executable), *args,
+                ],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
             )
             self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+
+
+    def test_real_stdio_transport_and_approval_fallback(self) -> None:
+        self._run_client(_CLIENT)
+
+    def test_native_approval_on_legacy_and_current_clients(self) -> None:
+        for mode in ("legacy", "2026-07-28"):
+            with self.subTest(protocol=mode):
+                self._run_client(_INTERACTIVE_CLIENT, mode)

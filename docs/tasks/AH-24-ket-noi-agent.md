@@ -46,6 +46,25 @@ Mutation check: disabling the restricted-payload guard caused exactly one test f
 
 Định dạng cấu hình lấy từ [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) và [Claude Code MCP](https://code.claude.com/docs/en/mcp). Phiên bản gói xác minh qua [PyPI](https://pypi.org/project/mcp/).
 
+## Bổ sung xác nhận trong ứng dụng
+
+- [x] Công cụ `request_case_approval` nhận mã ca, loại cần duyệt và số phiên bản. Lấy nguyên văn lời duyệt từ biểu mẫu do ứng dụng MCP trình cho người dùng.
+- [x] Kiểm phiên bản trước khi hỏi và sau khi nhận phản hồi. Engine kiểm lại dưới khóa ghi trước khi duyệt. Khi ứng dụng thiếu hỗ trợ, trả lệnh terminal để người dùng tự xác nhận.
+- [x] Kiểm client SDK thật qua stdio ở cả giao thức cũ và bản 2026-07-28. Trường hợp cũ, thay đổi giữa lúc chờ, từ chối, đóng hoặc để trống đều giữ nguyên trạng thái. Ca giả chạy được với engine nghiệp vụ thật qua lần duyệt tiêu chí và lần duyệt danh sách.
+
+Dùng môi trường kiểm thử có MCP SDK 2.3.0. Ruff và mypy kiểm file MCP đạt. Lệnh test đích `python -B -m unittest discover -s tests -p test_agent_integration.py` cho kết quả sau.
+
+~~~text
+......
+----------------------------------------------------------------------
+Ran 6 tests in 8.254s
+
+OK
+Mutation check: disabling the criteria version guard failed both stale-version subtests.
+~~~
+
+Ứng dụng cần cho phép MCP hiện lời mời xác nhận. Nếu Codex được cấu hình bằng chính sách duyệt chi tiết, `mcp_elicitations` cần được bật để hiện biểu mẫu. Bootstrap cung cấp kết nối dự án, chính sách của ứng dụng do người dùng hoặc quản trị viên quyết định. [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/handlers/elicitation/) · [Cấu hình Codex](https://learn.chatgpt.com/docs/config-file/config-reference)
+
 ## Soát
 
 **ĐẠT** cho bootstrap và chuẩn MCP trên ca giả. Luồng ca nghiệp vụ thật và khám phá trong ứng dụng agent được kiểm sau ráp. Chưa có lệnh Claude Code trên máy thử.
