@@ -2,17 +2,20 @@
 
 Cập nhật 2026-12-11 · Codex
 
-## Đang làm
+## Vừa xong
 
-- AH-20 chuyển tài liệu điều phối theo mẫu mới. Người dùng đã duyệt làm cả hai chặng.
-- AH-19 còn bằng chứng hội thoại Codex trên dữ liệu thật, Chrome đăng nhập và macOS cần kiểm khi môi trường phù hợp.
+- V0.2.0 trên nhánh AH-23-dieu-phoi-ca-tuyen. Chuyển PROJECT.md vào AGENTS.md, dọn handoff/ và shared/, giữ khả năng mở ca ở run/ cũ.
+- 12 skill chuẩn. Bộ chạy chung nhận ca, lưu trạng thái, đối chiếu bằng chứng, chờ duyệt và theo dõi tiến độ. Cài được skill discovery cho Codex và Claude Code.
+- Bản sao sạch Windows đạt 79 phép thử, lint, kiểm kiểu và quét bí mật. Codex CLI thật đã mở ca qua MCP. Client MCP chuẩn đã thử cả ca tới xuất kết quả.
+- Bằng chứng ở [AH-25](tasks/done/AH-25-nghiem-thu.md). Tất cả phiếu triển khai nằm trong [tasks/done](tasks/done/).
 
-## Mốc
+## Chưa đo
 
-- Windows, Python 3.14.4. 61 phép thử đạt ở 288d702. Luồng nhập JD đến duyệt đầu ra chạy được trong bản thử.
+- Cấu hình GitHub Actions chưa chạy từ xa. Chưa gửi nhánh lên GitHub.
+- Máy không có phiên Claude Code để thử thật. Chưa kiểm biểu mẫu trong ứng dụng và portal có tài khoản thật.
+- Codex CLI trên Windows mở ca qua MCP nhưng lối gọi shell từ Codex ở phiên thử không tương tác bị chặn ở quyền thực thi. Python CLI chạy độc lập.
 
 ## Bẫy đã biết
 
-- PowerShell 5.1 gửi văn bản ngoài ASCII sai nếu chưa đặt $OutputEncoding UTF-8.
-- Để kiểm lỗi mã hóa, bỏ PYTHONIOENCODING và PYTHONUTF8 khi chạy ca thử.
-- Các lệnh đọc DOC cũ, MSG và OCR dùng công cụ tuỳ chọn.
+- PowerShell 5.1 cần $OutputEncoding UTF-8 để truyền JSON. Nếu python mở Microsoft Store, dùng py -3.14 đang có trên máy.
+- Tạo ca thật dùng runs/. Thư mục run/ cũ chỉ cần giữ khi có ca cũ. Các thư mục runtime bị Git bỏ qua.

@@ -20,13 +20,47 @@ CI có các bước test, lint, kiểm kiểu và quét bí mật. Trên bản s
 
 ## Việc cần làm
 
-- [ ] Triển khai theo giao diện đã chốt.
-- [ ] Chạy phép thử phù hợp và ghi kết quả.
+- [x] Triển khai theo giao diện đã chốt.
+- [x] Chạy phép thử cục bộ và ghi kết quả.
 
 ## Báo cáo
 
-Đang thực hiện.
+Windows, Python 3.14.4, bản sao Git sạch của 839251d.
+
+~~~text
+> python -B -m tests.run
+----------------------------------------------------------------------
+Ran 79 tests in 14.057s
+
+OK
+
+> python -B -m engine.build_arsenal --check
+ARSENAL indexes are up to date.
+
+> python -B -m ruff check engine skills tests
+All checks passed!
+
+> python -B -m mypy
+Success: no issues found in 22 source files
+
+> python -B -m pre_commit run gitleaks-history --hook-stage manual
+Scan Git history for secrets.............................................Passed
+
+> python -B -m engine.bootstrap both
+codex · 17 tệp cập nhật, 0 tệp cũ đã gỡ
+claude · 17 tệp cập nhật, 0 tệp cũ đã gỡ
+
+PASS: clean clone -> real MCP -> new session -> criteria approval -> evidence drafts -> stale version blocked -> validated output -> CLI status.
+PASS: clean checkout kept Git clean and temporary checkout was removed.
+~~~
+
+Khi bỏ kiểm dấu vân tay của nội dung nháp trong một bản xuất tạm, test sửa nháp sau khi trình báo thiếu lỗi kỳ vọng. Sau khi phục hồi, chạy lại đúng test đó đạt. Lệnh thử portal LinkedIn dừng với hướng dẫn tìm thủ công và không mở trình duyệt.
+
 
 ## Soát
 
 **CHƯA ĐO ĐƯỢC** trước khi triển khai.
+
+### Soát khi ráp · 2026-12-11
+
+**ĐẠT** trong phạm vi đã chạy. ĐẠT các phép thử cục bộ, kịch bản MCP, gửi kết quả và dọn bản sao. CHƯA ĐO ĐƯỢC GitHub Actions từ xa, giao diện biểu mẫu trong ứng dụng thật, và thao tác với tài khoản portal đã đăng nhập. Codex CLI chạy được qua MCP, nhưng trình thực thi shell của Codex trong bài thử riêng nhận approval request failed ở cả hai lần. Python CLI chạy độc lập và đọc được cùng ca đã duyệt.

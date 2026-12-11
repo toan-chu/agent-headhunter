@@ -49,3 +49,7 @@ PASS: changing a skill name makes the scaffold check fail
 ## Soát
 
 **CHƯA ĐO ĐƯỢC** trước khi triển khai.
+
+### Soát khi ráp · 2026-12-11
+
+**ĐẠT** trong phạm vi đã chạy. AH-21 đã chạy 62/62 riêng. Khi ráp, danh mục có 12 skill gồm skill điều hành ca. Mở bằng Codex và tạo startup cho Claude Code đã được đối chiếu trên bản sao sạch.

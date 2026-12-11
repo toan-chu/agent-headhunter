@@ -114,3 +114,7 @@ Báo lỗi giả: không
 Lessons: Mọi phép thử trước dùng đúng chữ "đúng" và "duyệt", nên không thấy cách user thật trả lời. Phép thử chạy dòng lệnh phải bỏ PYTHONIOENCODING để lộ lỗi mã hoá của Windows.
 
 -- claude - 2026-12-09 09:21 ICT (UTC+07:00)
+
+## Soát khi chuyển cấu trúc
+
+**ĐẠT** ở kịch bản kiểm đường lệnh cũ của AH-20. Phiên đầu mới đã có ca mẫu riêng ở AH-25. Giữ lại báo cáo lịch sử đã ký ở trên.

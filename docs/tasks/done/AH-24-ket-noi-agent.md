@@ -68,3 +68,7 @@ Mutation check: disabling the criteria version guard failed both stale-version s
 ## Soát
 
 **ĐẠT** cho bootstrap và chuẩn MCP trên ca giả. Luồng ca nghiệp vụ thật và khám phá trong ứng dụng agent được kiểm sau ráp. Chưa có lệnh Claude Code trên máy thử.
+
+### Soát khi ráp · 2026-12-11
+
+**ĐẠT** trong phạm vi đã chạy. Codex CLI thật đã gọi start_case qua máy chủ MCP, trả đúng mã ca và chờ chốt tiêu chí phiên bản 1. Client SDK qua stdio kiểm được duyệt, từ chối, không có biểu mẫu và duyệt sai phiên bản. Bộ cài đã được kiểm cho cấu hình Claude Code. Máy chưa có CLI Claude Code để mở một phiên Claude thật.

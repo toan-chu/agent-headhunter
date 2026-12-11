@@ -45,3 +45,7 @@ Phép thử Windows đã đạt. Bản sao tạm đã dọn. Người gọi cũ 
 ## Soát
 
 **CHƯA ĐO ĐƯỢC** trước khi triển khai.
+
+### Soát khi ráp · 2026-12-11
+
+**ĐẠT** trong phạm vi đã chạy. AH-22 đã chạy 67/67 riêng. Ca mới và adapter cho run/ cũ nằm trong bộ 79 phép thử. Luồng nghiệm thu đã chặn xác nhận cũ khi đổi lượt. Thư mục run/ rời checkout và Git vẫn bỏ qua dữ liệu cũ.
