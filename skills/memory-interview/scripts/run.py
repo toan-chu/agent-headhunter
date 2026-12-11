@@ -85,14 +85,15 @@ def _teach(data, memory, root):
                 payload["folder"] = str(path)
             else:
                 raise ValueError("Cần thư mục kho CV đã chỉ, hoặc xác nhận chưa có.")
-        _append(memory, file, "user-xác-nhận", date.today(), payload)
+        _append(memory, file, "user-xác-nhận", date.today(), payload, replace_keys=("kind", "field"))
     elif field is None and type(step) is int and 1 <= step <= len(STEPS):
         file = f"me/{STEPS[step - 1][0]}.md"
         with workspace_lock(root):
             payload = {"step": step, "text": text, "user_reply": reply}
             if file != "me/process.md":
-                _append(memory, file, "user-xác-nhận", date.today(), payload)
-            _append(memory, "me/process.md", "user-xác-nhận", date.today(), {"kind": "learned-step", **payload})
+                _append(memory, file, "user-xác-nhận", date.today(), payload, replace_keys=("step",))
+            _append(memory, "me/process.md", "user-xác-nhận", date.today(),
+                    {"kind": "learned-step", **payload}, replace_keys=("kind", "step"))
     else:
         raise ValueError("Chọn một trường hồ sơ hoặc một bước từ 1 tới 12.")
     return {"saved": f"memory/{file}", **_gaps(memory)}

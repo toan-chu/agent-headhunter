@@ -22,7 +22,8 @@ class MemoryTests(unittest.TestCase):
                 self.memory, "me/lessons.md", "Một dòng\nkèm ghi chú",
                 source=source, on=date(2026, 12, 7),
             )
-        rows = memory_io.read_memory(self.memory, "me/lessons.md").splitlines()
+        rows = [row for row in memory_io.read_memory(self.memory, "me/lessons.md").splitlines()
+                if row.startswith("- ")]
         self.assertEqual(len(rows), 4)
         for row, source in zip(rows, ("user-xác-nhận", "agent-suy-ra", "tự-học", "community")):
             prefix, recorded_source, data = row.split(" | ", 2)
@@ -43,7 +44,7 @@ class MemoryTests(unittest.TestCase):
         self.assertFalse(self.memory.exists())
 
     def test_rejects_path_outside_memory_and_respects_source_files(self):
-        for filename in ("../outside.md", "source/original.md", "README.md"):
+        for filename in ("../outside.md", "source/original.md", "README.md", "MEMORY.md"):
             with self.subTest(filename=filename), self.assertRaises(ValueError):
                 memory_io.append_note(self.memory, filename, "test", source="tự-học")
         self.assertFalse(self.memory.exists())
@@ -72,7 +73,7 @@ class MemoryTests(unittest.TestCase):
         for target in ("recipes/example.md", "skills/outreach/status.md"):
             with self.subTest(target=target):
                 memory_io.record_status(self.memory, target, "graduated", user_reply=reply, at=at)
-                row = memory_io.read_memory(self.memory, target).rstrip("\n")
+                row = memory_io.read_memory(self.memory, target).splitlines()[-1]
                 prefix, source, data = row.split(" | ", 2)
                 self.assertEqual((prefix, source), ("- 2026-12-07", "user-xác-nhận"))
                 self.assertEqual(
@@ -85,7 +86,7 @@ class MemoryTests(unittest.TestCase):
         at = datetime.fromisoformat("2026-12-07T13:00:00+07:00")
         memory_io.record_status(self.memory, target, "graduated", user_reply="Graduate", at=at)
         memory_io.record_status(self.memory, target, "learning", at=at)
-        lines = memory_io.read_memory(self.memory, target).splitlines()
+        lines = [row for row in memory_io.read_memory(self.memory, target).splitlines() if row.startswith("- ")]
         self.assertEqual(len(lines), 2)
         self.assertIn('"status": "graduated"', lines[0])
         self.assertIn(" | tự-học | ", lines[1])
@@ -95,7 +96,7 @@ class MemoryTests(unittest.TestCase):
         repo = self.memory.parent
         engine = repo / "engine"
         engine.mkdir(parents=True)
-        for module in ("memory_io.py", "cli.py", "replies.py"):
+        for module in ("memory_io.py", "cli.py", "replies.py", "workspace.py"):
             shutil.copyfile(Path(memory_io.__file__).with_name(module), engine / module)
         command = [sys.executable, "-B", "-m", "engine.memory_io"]
         filename = "me/lessons.md"
@@ -108,7 +109,7 @@ class MemoryTests(unittest.TestCase):
         result = subprocess.run(
             [*command, "read", filename], cwd=repo, capture_output=True, check=True,
         )
-        row = result.stdout.decode("utf-8").rstrip()
+        row = result.stdout.decode("utf-8").splitlines()[-1]
         self.assertIn(" | agent-suy-ra | ", row)
         self.assertEqual(json.loads(row.split(" | ", 2)[2]), {"text": note})
 

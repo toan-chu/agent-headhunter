@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ from .workspace import atomic_output, key, private_path, read_json, workspace_lo
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_ID = re.compile(r"\d{8}-\d{4}_[a-z0-9_-]+_[a-z0-9_-]+")
+RUN_AREAS = ("runs", "run")
 
 
 def _now():
@@ -27,14 +29,29 @@ def _now():
 def _run(root, identifier):
     if not isinstance(identifier, str) or not RUN_ID.fullmatch(identifier) or len(identifier) > 160:
         raise ValueError("Mã run không hợp lệ.")
-    directory = private_path(root, "run", identifier)
-    if directory != root.resolve() / "run" / identifier or not (directory / "state.json").is_file():
-        raise ValueError("Không tìm thấy run.")
-    return directory
+    for area in RUN_AREAS:
+        expected = root.resolve() / area / identifier
+        directory = private_path(root, area, identifier)
+        if directory == expected and _run_path(directory, "state.json").is_file():
+            return directory
+    raise ValueError("Không tìm thấy run.")
 
+
+def _run_path(directory, *parts):
+    """Resolve the known children of a case without following path aliases."""
+    path = directory.joinpath(*parts)
+    if path.resolve() != path or not path.is_relative_to(directory):
+        raise ValueError("Đường dẫn dữ liệu phải nằm trực tiếp trong ca.")
+    return path
+
+
+def _case_lock(root, identifier):
+    """Serialize writes for the same case on both supported storage layouts."""
+    digest = sha256(identifier.encode()).hexdigest()[:32]
+    return workspace_lock(root, scope=f"case-{digest}")
 
 def _trace(directory, event, **details):
-    with (directory / "trace.md").open("a", encoding="utf-8", newline="\n") as output:
+    with _run_path(directory, "trace.md").open("a", encoding="utf-8", newline="\n") as output:
         output.write(f"\n## {_now().isoformat(timespec='seconds')} · {event}\n")
         for name, value in details.items():
             if isinstance(value, str):
@@ -60,7 +77,7 @@ def _file_name(label):
 
 def _input(directory, root, entries):
     for item in entries:
-        path = directory / "input" / _file_name(item["name"])
+        path = _run_path(directory, "input", _file_name(item["name"]))
         if path.exists() or path.is_symlink():
             raise ValueError(f"Run đã có đầu vào {path.name}. Dùng tên khác khi bổ sung.")
         if ("text" in item) == ("path" in item):
@@ -77,7 +94,7 @@ def _input(directory, root, entries):
 
 
 def _round(directory, state):
-    return directory / "draft" / f"lượt-{state['round']}"
+    return _run_path(directory, "draft", f"lượt-{state['round']}")
 
 
 def _result(directory, state, result=None):
@@ -85,37 +102,86 @@ def _result(directory, state, result=None):
             "round": state["round"], **(result or {})}
 
 
+def _open_run(root, data):
+    """Publish a new case only after its input and initial state are ready."""
+    stamp = _now().strftime("%Y%m%d-%H%M")
+    job = key(data.get("job", "chua-chot"))
+    work = key(data["work"])
+    base = f"{stamp}_{job}_{work}"
+    opened = "teaching" if data.get("awaiting_teaching") else "working"
+    state = {"schema_version": 1, "status": opened, "round": 1, "feedback": []}
+    area = private_path(root, RUN_AREAS[0])
+    with workspace_lock(root, scope="run-create"):
+        area.mkdir(exist_ok=True)
+        identifier = base
+        collision = 1
+        while any((root / folder / identifier).exists() or (root / folder / identifier).is_symlink()
+                  for folder in RUN_AREAS):
+            collision += 1
+            identifier = f"{base}-{collision}"
+        directory = area / identifier
+        with TemporaryDirectory(prefix=".opening-", dir=area) as temporary:
+            staged = Path(temporary).resolve() / "case"
+            (staged / "input").mkdir(parents=True)
+            _round(staged, state).mkdir(parents=True)
+            _trace(staged, "Mở run", phase=opened, job=job, work=work)
+            _input(staged, root, data.get("files", []))
+            write_json(staged / "state.json", state)
+            staged.rename(directory)
+    return _result(directory, state)
+
+
+def _review_output(directory, state, state_file, reply):
+    """Publish the reviewed draft and complete a previously interrupted approval."""
+    output = _run_path(directory, "output")
+    pending = state.get("publishing")
+    if output.exists() and not output.is_dir():
+        raise ValueError("Đường dẫn kết quả phải là một thư mục của ca.")
+    if pending and pending["round"] != state["round"]:
+        raise ValueError("Lượt đang xuất không khớp với lượt nháp hiện tại.")
+    if not pending:
+        if output.exists():
+            raise ValueError("Đã có thư mục kết quả chưa khớp lượt duyệt. Giữ lại để người dùng kiểm tra.")
+        state["publishing"] = {"round": state["round"], "reply": reply}
+        write_json(state_file, state)
+    if not output.exists():
+        draft = _round(directory, state)
+        with TemporaryDirectory(prefix=".duyet-", dir=directory) as temporary:
+            staged = Path(temporary) / "output"
+            shutil.copytree(draft, staged)
+            staged.rename(output)
+    _trace(directory, "User duyệt", reply=state.pop("publishing")["reply"], round=state["round"])
+    state["status"] = "approved"
+    return {"output": str(output)}
+
+
 def command(root, action, data):
+    """Open, inspect or change a private case through explicit actions."""
     root = root.resolve()
     if action == "new":
-        stamp, job, work = _now().strftime("%Y%m%d-%H%M"), key(data.get("job", "chua-chot")), key(data["work"])
-        base = f"{stamp}_{job}_{work}"
-        area = private_path(root, "run")
-        area.mkdir(exist_ok=True)
-        directory = private_path(root, "run", base)
-        collision = 1
-        while True:
-            try:
-                directory.mkdir()
-                break
-            except FileExistsError:
-                collision += 1
-                directory = private_path(root, "run", f"{base}-{collision}")
-        state = {"status": "teaching" if data.get("awaiting_teaching") else "working", "round": 1, "feedback": []}
-        (directory / "input").mkdir()
-        _round(directory, state).mkdir(parents=True)
-        write_json(directory / "state.json", state)
-        _trace(directory, "Mở run", phase=state["status"], job=job, work=work)
-        with workspace_lock(root, scope="runs"):
-            _input(directory, root, data.get("files", []))
-        return _result(directory, state)
+        return _open_run(root, data)
 
     directory = _run(root, data["run"])
-    state_file = directory / "state.json"
-    with workspace_lock(root, scope="runs"):
+    state_file = _run_path(directory, "state.json")
+    with _case_lock(root, directory.name):
         state = read_json(state_file)
         if action == "status":
             return _result(directory, state)
+        if action == "data_paths":
+            files = {name: str(_run_path(directory, name))
+                     for name in ("input", "draft", "output", "trace.md", "state.json")}
+            return _result(directory, state, {"paths": files})
+        round_actions = {"draft", "review", "approve", "correct", "reject"}
+        if action in round_actions and "expected_round" in data:
+            expected = data["expected_round"]
+            if type(expected) is not int or expected != state["round"]:
+                raise ValueError(f"Thao tác phải gắn với lượt nháp hiện tại ({state['round']}).")
+            if action == "review" and state["status"] == "awaiting_review":
+                return _result(directory, state)
+            if action == "approve" and state["status"] == "approved" and affirms(_text(data["reply"]), "approve"):
+                return _result(directory, state, {"output": str(_run_path(directory, "output"))})
+        if state.get("publishing") and action != "approve":
+            raise ValueError("Ca đang xuất kết quả đã duyệt. Hãy tiếp tục thao tác duyệt.")
         active = state["status"] != "approved"
         result = {}
         if action == "input" and state["status"] in {"teaching", "working", "awaiting_feedback"}:
@@ -126,11 +192,14 @@ def command(root, action, data):
             _trace(directory, "Tiếp tục xử lý", reply=reply)
         elif action == "draft" and state["status"] == "working":
             name = _file_name(data["name"])
-            path = _round(directory, state) / name
+            path = _run_path(_round(directory, state), name)
+            text = _text(data["text"])
             if path.exists():
+                if "expected_round" in data and path.read_bytes() == text.encode("utf-8"):
+                    return _result(directory, state)
                 raise ValueError("Bản nháp đã có tên đó trong lượt này.")
             with atomic_output(path) as temp:
-                temp.write_text(_text(data["text"]), encoding="utf-8")
+                temp.write_text(text, encoding="utf-8", newline="\n")
             _trace(directory, "Lưu nháp", file=name, memory=data.get("memory_used", []), tools=data.get("tools", []))
         elif action == "review" and state["status"] == "working":
             if not any(_round(directory, state).iterdir()):
@@ -159,17 +228,9 @@ def command(root, action, data):
             if not affirms(reply, "approve"):
                 _trace(directory, "Chờ xác nhận rõ", reply=reply)
                 return _result(directory, state, {"question": "Chị duyệt bản này hay muốn em sửa?"})
-            output = directory / "output"
-            if not output.exists():
-                if any(item.is_symlink() for item in _round(directory, state).rglob("*")):
-                    raise ValueError("Bản nháp chứa đường dẫn liên kết. Lưu nội dung thực vào run trước khi duyệt.")
-                with TemporaryDirectory(prefix=".duyet-", dir=directory) as temporary:
-                    staged = Path(temporary) / "output"
-                    shutil.copytree(_round(directory, state), staged)
-                    staged.rename(output)
-            state["status"] = "approved"
-            _trace(directory, "User duyệt", reply=reply, round=state["round"])
-            result["output"] = str(output)
+            if any(item.resolve() != item for item in _round(directory, state).rglob("*")):
+                raise ValueError("Bản nháp chứa đường dẫn liên kết. Lưu nội dung thực vào run trước khi duyệt.")
+            result = _review_output(directory, state, state_file, reply)
         elif action == "lessons" and not active:
             result["feedback"] = state["feedback"]
             result["question"] = "Chị xem lại các điểm đã sửa để chốt bài học muốn lưu."
@@ -183,7 +244,7 @@ def command(root, action, data):
                 raise ValueError(f"Chờ user xác nhận bài học. {NOT_CLEAR}")
             memory = private_path(root, "memory")
             path = "me/lessons.md"
-            source_run = f"run/{directory.name}/trace.md"
+            source_run = _run_path(directory, "trace.md").relative_to(root).as_posix()
             details = {"text": state["lesson"], "run": source_run, "user_reply": reply}
             with workspace_lock(root):
                 exists = any(row.get("run") == source_run and row.get("text") == details["text"]
@@ -202,33 +263,46 @@ def command(root, action, data):
 
 
 def run_in_context(root, name, payload, operation):
+    """Run one skill and save its inputs, receipts and results for this draft."""
     identifier = payload["run"]
     directory = _run(root, identifier)
-    with workspace_lock(root, scope="runs"):
-        state = read_json(directory / "state.json")
+    with _case_lock(root, identifier):
+        state = read_json(_run_path(directory, "state.json"))
         if state["status"] != "working":
             raise ValueError("Chỉ chạy skill khi run đang xử lý. Xong lượt dạy hoặc xử lý phản hồi trước.")
         round_dir = _round(directory, state)
-        step = f"{name}-{uuid4().hex[:8]}"
         original = {field: value for field, value in payload.items()
-                    if field not in {"run", "memory_used"} and not field.startswith("_")}
-        write_json(directory / "input" / f"{step}.json", original)
+                    if field not in {"run", "memory_used", "request_id"} and not field.startswith("_")}
+        request_id = payload.get("request_id")
+        step = f"{name}-{uuid4().hex[:8]}"
+        if request_id is not None:
+            token = key(request_id)
+            digest = sha256(f"{state['round']}:{name}:{token}".encode()).hexdigest()[:24]
+            step = f"{name}-{digest}"
+        request_file = _run_path(directory, "input", f"{step}.json")
+        result_file = _run_path(round_dir, f"{step}.json")
+        if request_id is not None and request_file.is_file():
+            if read_json(request_file) != original:
+                raise ValueError("Mã yêu cầu đã dùng cho một đầu vào khác trong lượt này.")
+            if result_file.is_file():
+                recorded = read_json(result_file)
+                for field in _artifact_fields(name, recorded):
+                    recorded[field] = _run_path(round_dir, recorded[field]).relative_to(root.resolve()).as_posix()
+                return {**recorded, "run": identifier}
+        write_json(request_file, original)
         _trace(directory, "Chạy skill", skill=name, tool=f"run_skill {name}", input=f"{step}.json",
                memory=payload.get("memory_used", []), round=state["round"])
         try:
-            result = operation({**original, "_run_dir": (round_dir / step).relative_to(root.resolve() / "run").as_posix()}, root)
+            result = operation({**original, "_run_dir": (round_dir / step).relative_to(directory.parent).as_posix()}, root)
         except (KeyError, TypeError, ValueError, OSError, RuntimeError) as error:
             _trace(directory, "Skill dừng", skill=name, error=str(error))
             raise
         stored = dict(result)
-        for field in ("file", "zip"):
-            filename = result.get(field)
-            if filename and name in {"client-research", "case-debrief"}:
-                artifact = (root / filename).resolve(strict=True)
-                if not artifact.is_relative_to(round_dir):
-                    raise ValueError("Kết quả file phải nằm trong thư mục nháp.")
-                stored[field] = artifact.relative_to(round_dir).as_posix()
-        write_json(round_dir / f"{step}.json", stored)
+        for field in _artifact_fields(name, result):
+            artifact = (root / result[field]).resolve(strict=True)
+            if not artifact.is_relative_to(round_dir):
+                raise ValueError("Kết quả file phải nằm trong thư mục nháp.")
+            stored[field] = artifact.relative_to(round_dir).as_posix()
         if name in {"cv-reader", "portal-sourcing", "web-sourcing"} and result.get("results"):
             summary = round_dir / "sourcing.json"
             leads = read_json(summary, {})
@@ -241,12 +315,22 @@ def run_in_context(root, name, payload, operation):
             write_json(summary, leads)
         _trace(directory, "Kết quả nháp", skill=name, file=f"{step}.json",
                state=result.get("state"), metrics=result.get("session"))
+        write_json(result_file, stored)
         return {**result, "run": identifier}
 
 
+def _artifact_fields(name, result):
+    """Select returned paths that must stay portable when a draft is published."""
+    return [field for field in ("file", "zip")
+            if name in {"client-research", "case-debrief"} and result.get(field)]
+
+
 def skill_artifact(root, payload, filename, *legacy):
+    """Find a generated artifact inside the owning draft or private memory."""
     if "_run_dir" in payload:
-        return private_path(root, "run", *Path(payload["_run_dir"]).parts, filename)
+        identifier, *parts = Path(payload["_run_dir"]).parts
+        directory = _run(root, identifier)
+        return _run_path(directory, *parts, filename)
     return private_path(root, "memory", *legacy, filename)
 
 

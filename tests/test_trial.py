@@ -19,7 +19,7 @@ class TrialTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
         for filename in ("AGENTS.md", "CLAUDE.md", "HARNESS.md", ".gitignore",
-                         "config/settings.example.json", "memory/README.md", "run/README.md"):
+                         "config/settings.example.json", "memory/README.md"):
             path = self.root / filename
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / filename, path)
@@ -40,8 +40,7 @@ class TrialTests(unittest.TestCase):
         trial = create_trial(self.root, "sample")
         self.assertEqual(trial, self.root / "runs/_trials/sample")
         self.assertEqual({p.name for p in trial.iterdir()},
-                         {".gitignore", "AGENTS.md", "CLAUDE.md", "HARNESS.md", "config", "engine", "memory", "run", "skills"})
-        self.assertEqual({p.name for p in (trial / "run").iterdir()}, {"README.md"})
+                         {".gitignore", "AGENTS.md", "CLAUDE.md", "HARNESS.md", "config", "engine", "memory", "skills"})
         self.assertEqual({p.name for p in (trial / "config").iterdir()}, {"settings.example.json"})
         self.assertEqual({p.name for p in (trial / "memory").iterdir()}, {"README.md"})
         self.assertTrue((trial / "engine/run_skill.py").is_file())

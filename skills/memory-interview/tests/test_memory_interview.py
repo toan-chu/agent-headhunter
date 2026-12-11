@@ -1,3 +1,4 @@
+from engine.memory_io import confirmed_notes
 from tests.skill_fixture import SkillFixture
 
 
@@ -59,3 +60,17 @@ class InterviewTests(SkillFixture):
         self.assertFalse((self.root / "memory/me/hard-rules.md").exists())
         self.assertIn("Chỉ ca này", (self.root / "memory/jobs/fake-job/hard-rules.md").read_text(encoding="utf-8"))
         self.assertIn("fee", self.invoke("memory-interview", action="gaps")["missing_rules"])
+
+
+    def test_reteaching_replaces_the_current_fact_and_indexes_its_topic_once(self):
+        memory = self.root / "memory"
+        profile = memory / "me/profile.md"
+        for topic in ("Kho vận", "Sản xuất", "Sản xuất"):
+            self.invoke("memory-interview", action="teach", field="niche", text=topic, reply="đúng")
+        records = list(confirmed_notes(profile))
+        self.assertEqual([record["text"] for record in records], ["Sản xuất"])
+        content = profile.read_text(encoding="utf-8")
+        self.assertIn('name: "Hồ sơ làm việc"', content)
+        self.assertIn('"text": "Kho vận", "user_reply": "đúng", "superseded": true', content)
+        index = (memory / "MEMORY.md").read_text(encoding="utf-8")
+        self.assertEqual(index.count("(me/profile.md)"), 1)

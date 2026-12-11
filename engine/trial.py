@@ -13,7 +13,7 @@ from .workspace import key
 ROOT = Path(__file__).resolve().parents[1]
 TRIALS = Path("runs/_trials")
 FILES = (".gitignore", "AGENTS.md", "CLAUDE.md", "HARNESS.md", "config/settings.example.json",
-         "memory/README.md", "run/README.md")
+         "memory/README.md")
 TREES = ("engine", "skills")
 SKIP = {"tests", "__pycache__", ".pytest_cache", ".git", ".local", "memory", "settings.json"}
 

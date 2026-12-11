@@ -1,8 +1,7 @@
 /memory/*
 !/memory/README.md
-/run/*
+/run/
 /runs/
-!/run/README.md
 /.local/
 /config/settings.json
 /handoff/archive/chay-thu/

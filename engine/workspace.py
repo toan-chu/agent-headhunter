@@ -8,6 +8,8 @@ import sqlite3
 import tempfile
 
 
+DEFAULT_LOCK_PATH = ".local/workspace-lock.sqlite3"
+
 def key(value):
     if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", value):
         raise ValueError("Dùng mã chữ thường không dấu, có thể có số, gạch ngang hoặc gạch dưới.")
@@ -55,7 +57,9 @@ def write_json(path, value):
 
 @contextmanager
 def workspace_lock(root, *, scope=None):
-    state = settings(root)["state_paths"]["workspace_lock"]
+    """Take a SQLite write lock scoped to this workspace operation."""
+    configured = (root / "config" / "settings.example.json").is_file()
+    state = settings(root)["state_paths"]["workspace_lock"] if configured else DEFAULT_LOCK_PATH
     if not state.startswith(".local/"):
         raise ValueError("Khóa trạng thái phải nằm trong .local/.")
     database = private_path(root, ".local", state.removeprefix(".local/"))

@@ -89,7 +89,7 @@ class PortalTests(SkillFixture):
         halted = self.portal(run=first, action="execute", step="s", approval_id=proposed["approval_id"], reply="duyệt")
         self.assertEqual(halted["state"], "stopped")
         self.assertFalse(any(a[0] == "click" for _, a in self.browser.calls))
-        self.assertIn("xác minh", (self.root / "run" / first / "trace.md").read_text(encoding="utf-8"))
+        self.assertIn("xác minh", (self.root / "runs" / first / "trace.md").read_text(encoding="utf-8"))
         before = len(self.browser.calls)
         self.portal(run=first, action="snapshot")
         self.assertEqual(len(self.browser.calls), before)

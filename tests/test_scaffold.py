@@ -26,7 +26,7 @@ class ScaffoldTests(unittest.TestCase):
             paths = git("ls-files", "-z", option, "--exclude-standard").split("\0")
             for path in paths:
                 with self.subTest(path=path):
-                    if path in {"memory/README.md", "run/README.md"}:
+                    if path == "memory/README.md":
                         continue
                     self.assertFalse(path.startswith(("memory/", "run/", "runs/", ".local/", "handoff/archive/chay-thu/")), path)
                     self.assertNotEqual(path, "config/settings.json")
@@ -46,7 +46,7 @@ class ScaffoldTests(unittest.TestCase):
         actual = git("check-ignore", "--no-index", "-z", "--stdin", stdin=stdin)
         self.assertEqual(actual.split("\0"), [*private, ""])
         rejected = subprocess.run(
-            ["git", "check-ignore", "--no-index", "--", "memory/README.md", "run/README.md",
+            ["git", "check-ignore", "--no-index", "--", "memory/README.md",
              "config/settings.example.json"],
             cwd=ROOT, capture_output=True, check=False,
         )

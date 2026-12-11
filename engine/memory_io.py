@@ -4,14 +4,28 @@ import argparse
 from datetime import date, datetime
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from . import cli
 from .replies import NOT_CLEAR, affirms
+from .workspace import atomic_output, workspace_lock
 
 
 SOURCES = ("user-xác-nhận", "agent-suy-ra", "tự-học", "community")
 STATUS_SKILLS = {"outreach", "candidate-match", "portal-sourcing"}
 ROOT = Path(__file__).resolve().parents[1]
+TOPICS = {
+    "profile": ("Hồ sơ làm việc", "Ngách, vùng, vị trí, nguồn hồ sơ và công cụ đã xác nhận."),
+    "process": ("Quy trình tuyển", "Các bước và cách xử lý đã được người dùng xác nhận."),
+    "sourcing": ("Cách tìm hồ sơ", "Thứ tự nguồn, bản đồ thị trường và dấu hiệu tìm kiếm."),
+    "screening": ("Cách sàng lọc", "Dấu hiệu bằng chứng, câu hỏi và cách đánh giá hồ sơ."),
+    "templates": ("Mẫu tiếp cận", "Mẫu nhắn và quy tắc trao đổi do người dùng dạy."),
+    "lessons": ("Bài học đã lưu", "Điều rút ra từ các ca đã làm và ghi chú nghề."),
+    "hard-rules": ("Quy tắc tuyển dụng", "Giới hạn được người dùng xác nhận cho phạm vi tương ứng."),
+    "status": ("Trạng thái skill", "Những lần chuyển giữa học và tự chạy đã được ghi nhận."),
+}
+INDEX = "MEMORY.md"
+INDEX_LIMIT = 100
 
 
 def _memory_file(memory_root, filename):
@@ -42,28 +56,94 @@ def confirmed_notes(path):
                 record = json.loads(fields[2])
             except ValueError:
                 record = {"text": fields[2]}
-            if isinstance(record, dict):
+            if isinstance(record, dict) and record.get("superseded") is not True:
                 yield record
 
 
-def _append(memory_root, filename, source, on, payload, *, interview=False):
+def _write_markdown(path, text):
+    """Replace one private Markdown document without exposing incomplete writes."""
+    with atomic_output(path) as temporary:
+        temporary.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _topic_details(relative):
+    """Use a known topic description or a neutral caption for another topic."""
+    if relative.parts[0] == "recipes":
+        return relative.stem, "Công thức thao tác trên nguồn đã xác nhận."
+    return TOPICS.get(relative.stem, (relative.stem, "Ghi chú và quyết định đã ghi trong chủ đề."))
+
+
+def _add_index_entry(path, relative, name, description):
+    """Add one topic link without modifying the user's existing index content."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else "# Mục lục trí nhớ\n"
+    raw = relative.as_posix()
+    encoded = quote(raw, safe="/")
+    if f"]({encoded})" in text or f"]({raw})" in text or len(text.splitlines()) >= INDEX_LIMIT:
+        return
+    content = text.rstrip("\n")
+    _write_markdown(path, f"{content}\n- [{name}]({encoded}) — {description}\n")
+
+
+def _record_line(source, on, payload):
+    """Format a private note using the existing provenance format."""
+    return f"- {on} | {source} | {json.dumps(payload, ensure_ascii=False)}"
+
+
+def _refresh_topic(lines, payload, replace_keys):
+    """Mark older matching facts as historical while keeping their exact content."""
+    matches = []
+    for number, line in enumerate(lines):
+        fields = line.split(" | ", 2)
+        if len(fields) != 3 or not fields[0].startswith("- ") or fields[1] != "user-xác-nhận":
+            continue
+        prefix, source, raw = fields
+        try:
+            record = json.loads(raw)
+            date.fromisoformat(prefix[2:])
+        except ValueError:
+            continue
+        if (isinstance(record, dict) and record.get("superseded") is not True
+                and all(record.get(key) == payload[key] for key in replace_keys)):
+            matches.append((number, prefix[2:], source, record))
+    if len(matches) == 1 and matches[0][3] == payload:
+        return False
+    for number, on, source, record in matches:
+        lines[number] = _record_line(source, on, {**record, "superseded": True})
+    return True
+
+
+def _append(memory_root, filename, source, on, payload, *, interview=False, replace_keys=()):
+    """Write a note and register its topic under the same memory write lock."""
     path = _memory_file(memory_root, filename)
-    relative = path.relative_to(Path(memory_root).resolve())
+    root = Path(memory_root).resolve()
+    relative = path.relative_to(root)
     if relative.parts[0].casefold() == "source" or (
-        len(relative.parts) == 1 and relative.name.casefold() == "readme.md"
+        len(relative.parts) == 1 and relative.name.casefold() in {"readme.md", INDEX.casefold()}
     ):
-        raise ValueError("Source documents and the public memory guide are read-only.")
+        raise ValueError("Source documents, the memory guide and the generated index are read-only.")
     if relative.name.casefold() == "hard-rules.md" and not interview:
         raise ValueError("Ghi luật cứng qua memory-interview với phạm vi và xác nhận của user.")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    record = f"- {on.isoformat()} | {source} | {json.dumps(payload, ensure_ascii=False)}\n"
-    with path.open("a+b") as output:
-        # Separate a pre-existing Markdown paragraph even if it lacks a final newline.
-        if output.tell():
-            output.seek(-1, 2)
-            if output.read(1) != b"\n":
-                record = "\n" + record
-        output.write(record.encode("utf-8"))
+
+    with workspace_lock(root.parent, scope="memory"):
+        content = path.read_text(encoding="utf-8") if path.is_file() else ""
+        topic = relative.parts[0] not in {"inbox", "share", "community"}
+        if topic:
+            index = _memory_file(root, INDEX)
+            if index != root / INDEX:
+                raise ValueError("Mục lục trí nhớ phải nằm trực tiếp trong memory/.")
+            name, description = _topic_details(relative)
+            if not content.startswith("---\n"):
+                header = [
+                    "---", f"name: {json.dumps(name, ensure_ascii=False)}",
+                    f"description: {json.dumps(description, ensure_ascii=False)}", "---", "",
+                ]
+                content = "\n".join(header) + "\n" + content
+        lines = content.splitlines()
+        if not replace_keys or _refresh_topic(lines, payload, replace_keys):
+            lines.append(_record_line(source, on.isoformat(), payload))
+        _write_markdown(path, "\n".join(lines) + "\n")
+        if topic:
+            _add_index_entry(index, relative, name, description)
 
 
 def append_note(memory_root, filename, text, *, source, on=None):

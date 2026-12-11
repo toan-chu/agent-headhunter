@@ -18,12 +18,29 @@ Ca cũ và mới đọc lại được. Duyệt sai lượt báo lỗi. Dạy l�
 
 ## Việc cần làm
 
-- [ ] Triển khai theo giao diện đã chốt.
-- [ ] Chạy phép thử phù hợp và ghi kết quả.
+- [x] Triển khai theo giao diện đã chốt.
+- [x] Chạy phép thử phù hợp và ghi kết quả.
 
 ## Báo cáo
 
-Đang thực hiện.
+Ca mới tạo tại `runs/` và giữ đường dẫn cũ `run/` cho ca đã có. Trạng thái ca mới có phiên bản, còn giao diện trả mã, lượt và đường dẫn tuyệt đối như cũ. `data_paths` liệt kê nơi lưu từ mã ca. Lượt nháp được kiểm trong cùng khóa ghi khi người gọi truyền `expected_round`. Duyệt đang xuất có thể thử lại đúng lượt. `request_id` giúp thử lại một lần chạy skill đã thành công mà tái sử dụng kết quả và file nháp. Lỗi đọc đầu vào khi tạo ca không để lại ca dở.
+
+Dạy lại một bước hoặc trường hồ sơ thay giá trị hiện hành và đánh dấu giá trị trước đó để giữ dấu vết. Chủ đề được ghi theo đúng nguồn xác nhận và có một mục liên kết trong bộ nhớ. File trong `memory/source/` do người dùng cung cấp được giữ nguyên. Ca mới, ca cũ và dữ liệu cá nhân vẫn nằm ngoài danh sách Git theo dõi.
+
+~~~text
+> py -3.14 -B -m tests.run
+----------------------------------------------------------------------
+Ran 67 tests in 6.829s
+
+OK
+> py -3.14 -B -m engine.build_arsenal --check
+ARSENAL indexes are up to date.
+> git diff --cached --check
+> (thử bỏ phép so lượt trên bản xuất tạm)
+PASS: removing the round guard makes the review test fail
+~~~
+
+Phép thử Windows đã đạt. Bản sao tạm đã dọn. Người gọi cũ có thể tiếp tục dùng `approve` không kèm số lượt. Luồng điều phối mới cần truyền số lượt cho các thao tác nháp, xem, sửa hoặc duyệt.
 
 ## Soát
 
