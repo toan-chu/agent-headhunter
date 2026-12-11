@@ -30,7 +30,7 @@ Sau `new`, mỗi lệnh dùng mã `run` qua stdin. Dữ liệu làm việc ở `
 
 ## 1. Quy trình headhunt cơ bản
 
-Đây là khung tham khảo. Freelancer có thể kiêm nhiều vai và gộp bước khi phạm vi đã rõ. Firm có thể chia vai nghiên cứu, tư vấn và điều phối, dùng nhiều vòng duyệt và báo cáo theo mốc. Cách thu phí, cấp duyệt và mức hỗ trợ nhận việc theo thỏa thuận từng ca. Xem [nguồn đối chiếu từng bước](handoff/docs/REF-headhunt-process.md).
+Đây là khung tham khảo. Freelancer có thể kiêm nhiều vai và gộp bước khi phạm vi đã rõ. Firm có thể chia vai nghiên cứu, tư vấn và điều phối, dùng nhiều vòng duyệt và báo cáo theo mốc. Cách thu phí, cấp duyệt và mức hỗ trợ nhận việc theo thỏa thuận từng ca. Xem [nguồn đối chiếu từng bước](docs/REF-headhunt-process.md).
 
 1. **Nhận JD và trao đổi với bên tuyển.** Mục tiêu: Dùng JD làm điểm xuất phát, nghiên cứu doanh nghiệp và xác minh vị trí thực sự phải làm gì. Chốt lý do tuyển, kết quả kỳ vọng, trách nhiệm, tiêu chí bắt buộc, khoảng đãi ngộ và người quyết định. Đầu ra: Bản yêu cầu đã xác nhận và bảng tiêu chí có thang đánh giá (scorecard). Lỗi hay gặp: Dùng nguyên JD cũ dù ưu tiên và quyền hạn của vị trí đã đổi.
 2. **Thỏa thuận dịch vụ và phí.** Mục tiêu: Thống nhất bằng văn bản phạm vi, cách tính phí, mốc thanh toán, quyền giới thiệu hồ sơ và điều kiện thay thế. Kiểm lại phí và quyền giới thiệu trước khi mở rộng tìm ứng viên. Đầu ra: Thỏa thuận có xác nhận và người phụ trách hai bên. Lỗi hay gặp: Bắt đầu tìm khi chưa chốt ứng viên trùng, phí hoặc trường hợp bảo hành.
@@ -76,7 +76,7 @@ Agent giữ nhịp giữa hai bên. Client quyết người được tuyển và
 | Chốt tuyển | Chốt bằng chứng còn thiếu, điều kiện và thời hạn offer, các việc trước ngày bắt đầu và người theo dõi từng bước. Theo dõi riêng các mốc đã chấp nhận offer và đã bắt đầu làm. |
 | Khép ca | Ghi kết quả nhận người, tạm dừng hoặc hủy. Chuẩn bị cập nhật cho các ứng viên còn chờ, chốt hồ sơ và mốc bảo hành theo thỏa thuận. Rút một bài học có căn cứ từ kết quả. |
 
-Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp cận, phản hồi, đạt sàng lọc, vào shortlist, phỏng vấn, nhận offer và bắt đầu việc. Đếm mỗi người một lần trong từng chặng và ghi rõ khoảng ngày, nguồn cùng lý do rơi chính. Với chặng còn thiếu dữ liệu, ghi chưa ghi nhận. Khi so tỷ lệ chuyển chặng, dùng cùng nhóm ứng viên và ghi mẫu số. Dùng số liệu để tìm chỗ nghẽn và chọn việc tiếp theo. [Nguồn về vận hành ca và theo dõi tiến độ](handoff/docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp cận, phản hồi, đạt sàng lọc, vào shortlist, phỏng vấn, nhận offer và bắt đầu việc. Đếm mỗi người một lần trong từng chặng và ghi rõ khoảng ngày, nguồn cùng lý do rơi chính. Với chặng còn thiếu dữ liệu, ghi chưa ghi nhận. Khi so tỷ lệ chuyển chặng, dùng cùng nhóm ứng viên và ghi mẫu số. Dùng số liệu để tìm chỗ nghẽn và chọn việc tiếp theo. [Nguồn về vận hành ca và theo dõi tiến độ](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Sàng lọc và phỏng vấn dựa trên bằng chứng
 
@@ -84,14 +84,14 @@ Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp
 - Chuyển từng tiêu chí thành câu hỏi về việc từng làm. Hỏi bối cảnh, phần ứng viên trực tiếp chịu trách nhiệm, cách làm và kết quả. Với tiêu chí quan trọng, chốt trước thế nào là bằng chứng đạt và dùng cùng câu hỏi chính, thang đánh giá cho các ứng viên. Có thể hỏi thêm để làm rõ câu trả lời.
 - Ghi riêng nội dung ứng viên cung cấp, điều đã kiểm chứng và điều cần xác minh. Khi hồ sơ thiếu thông tin, ghi **chưa đủ bằng chứng** rồi đặt câu hỏi cụ thể. Dựa vào tiêu chí liên quan trực tiếp đến công việc. Khi một hồ sơ phù hợp, giải thích bằng việc họ từng làm và kết quả đạt được.
 - Hỏi sớm về động lực chuyển việc, điều kiện làm việc, kỳ vọng đãi ngộ và thời điểm có thể bắt đầu. Nói rõ các vòng tiếp theo trong phạm vi được phép tiết lộ. Kiểm lại với ứng viên trước khi chia sẻ hồ sơ hoặc liên hệ người tham chiếu.
-- Sau mỗi vòng, lấy nhận xét gắn với tiêu chí, chuẩn bị nội dung cập nhật đúng hẹn và trình user xem. user tự gửi. Khi dừng hồ sơ, ghi lý do liên quan tới công việc và xử lý thông tin theo thỏa thuận. [Nguồn về phỏng vấn, kiểm chứng và trải nghiệm ứng viên](handoff/docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+- Sau mỗi vòng, lấy nhận xét gắn với tiêu chí, chuẩn bị nội dung cập nhật đúng hẹn và trình user xem. user tự gửi. Khi dừng hồ sơ, ghi lý do liên quan tới công việc và xử lý thông tin theo thỏa thuận. [Nguồn về phỏng vấn, kiểm chứng và trải nghiệm ứng viên](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Khi ca tuyển bị kẹt
 
 - **Ít người phù hợp.** Kiểm lại việc thực tế, tên chức danh tương đương, các góc còn chưa tìm và lý do hồ sơ bị loại. Mang vài ví dụ về cho client để xác nhận nên mở rộng điểm nào.
 - **Có hồ sơ phù hợp nhưng ít người phản hồi.** Đối chiếu thông điệp, kênh tiếp cận và giá trị của cơ hội với phản hồi đã nhận. Thử điều chỉnh một yếu tố, rồi nhìn kết quả trước khi đổi thêm.
 - **Nhiều người dừng vì đãi ngộ hoặc điều kiện làm việc.** Tổng hợp phản hồi đã xác minh và dữ liệu thị trường có nguồn cùng thời điểm. Đưa cho client lựa chọn về ngân sách, phạm vi công việc hoặc địa bàn, rồi ghi quyết định.
-- **Ứng viên chờ lâu hoặc client đổi yêu cầu.** Ghi điểm đang vướng, người quyết định và ngày cần phản hồi. Đọc lại tiêu chí thay đổi, cập nhật với các bên trong phạm vi được phép, rồi đánh giá lại những hồ sơ bị ảnh hưởng. [Nguồn về phản hồi thị trường và điều chỉnh](handoff/docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+- **Ứng viên chờ lâu hoặc client đổi yêu cầu.** Ghi điểm đang vướng, người quyết định và ngày cần phản hồi. Đọc lại tiêu chí thay đổi, cập nhật với các bên trong phạm vi được phép, rồi đánh giá lại những hồ sơ bị ảnh hưởng. [Nguồn về phản hồi thị trường và điều chỉnh](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Một ca mẫu và một ca ở ngành khác
 
@@ -171,4 +171,3 @@ Ghi nguồn và góc tam giác bằng `vendor`, `client-customer`, `competitor` 
 ## 5. Luật ưu tiên
 
 Memory của chính user > `memory/community/` > `HARNESS.md`. Nếu hai dòng riêng của user mâu thuẫn, ưu tiên xác nhận rõ và mới nhất, hoặc hỏi user nếu vẫn chưa rõ. Kiến thức cộng đồng là tài liệu tham khảo. Các giới hạn về dữ liệu riêng, xác nhận graduated và quyền tự bấm của user áp dụng trong mọi phiên.
-
