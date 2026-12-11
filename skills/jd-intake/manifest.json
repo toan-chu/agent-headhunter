@@ -1,8 +1,0 @@
-{
-  "name": "jd-intake",
-  "status": "learning",
-  "TÔI ĂN GÌ": "JD, mã job, bối cảnh doanh nghiệp có nguồn và lời xác nhận trước khi khóa.",
-  "TÔI NHẢ GÌ": "Bản nháp từ JD hoặc bảng tiêu chí đã xác nhận trong memory/jobs/<mã-job>/, kèm nguồn và người xác nhận.",
-  "TÔI CẦN AI": "user làm rõ yêu cầu, cách chia sẻ và xác nhận trực tiếp hoặc chuyển lời xác nhận của client.",
-  "TÔI DỪNG KHI": "Thiếu bối cảnh, lời xác nhận, tiêu chí bắt buộc hoặc có chỉ dẫn mâu thuẫn."
-}

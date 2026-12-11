@@ -1,8 +1,0 @@
-{
-  "name": "pipeline",
-  "status": "learning",
-  "TÔI ĂN GÌ": "Mã job, cập nhật tiến độ, chứng cứ quyền sở hữu và khoảng ngày cần báo cáo.",
-  "TÔI NHẢ GÌ": "Bảng theo dõi, sổ quyền sở hữu ứng viên và báo cáo tuần lưu riêng.",
-  "TÔI CẦN AI": "user xác nhận thay đổi nhạy cảm hoặc phân xử quyền sở hữu.",
-  "TÔI DỪNG KHI": "Nguồn xung đột, chưa có bằng chứng quyền sở hữu hoặc không rõ tuần nào."
-}

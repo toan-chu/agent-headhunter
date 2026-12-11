@@ -1,4 +1,4 @@
-from shared.tests.skill_fixture import SkillFixture
+from tests.skill_fixture import SkillFixture
 
 
 class InterviewTests(SkillFixture):
@@ -59,4 +59,3 @@ class InterviewTests(SkillFixture):
         self.assertFalse((self.root / "memory/me/hard-rules.md").exists())
         self.assertIn("Chỉ ca này", (self.root / "memory/jobs/fake-job/hard-rules.md").read_text(encoding="utf-8"))
         self.assertIn("fee", self.invoke("memory-interview", action="gaps")["missing_rules"])
-

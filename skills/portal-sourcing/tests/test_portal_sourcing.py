@@ -3,10 +3,10 @@ from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
-from shared.engine.memory_io import record_status
-from shared.engine.run_log import command
-from shared.tests.skill_fixture import SkillFixture
-from shared.tests.test_rate_limit import FakeClock
+from engine.memory_io import record_status
+from engine.run_log import command
+from tests.skill_fixture import SkillFixture
+from tests.test_rate_limit import FakeClock
 
 
 SITE = "https://portal.example.test"
@@ -45,8 +45,8 @@ class PortalTests(SkillFixture):
         self.clock = FakeClock()
         self.browser = FakeBrowser()
         self.enterContext(self.clock.patch())
-        self.enterContext(patch("shared.engine.browser.shutil.which", return_value="fake-browser"))
-        self.enterContext(patch("shared.engine.browser.subprocess.run", side_effect=self.browser.run))
+        self.enterContext(patch("engine.browser.shutil.which", return_value="fake-browser"))
+        self.enterContext(patch("engine.browser.subprocess.run", side_effect=self.browser.run))
 
     def portal(self, **payload):
         return self.invoke("portal-sourcing", site_url=SITE, **payload)
@@ -120,4 +120,3 @@ class PortalTests(SkillFixture):
                             approval_id=plan["approval_id"], reply="ok")
         self.assertEqual(saved["results"][0]["corner"], "vendor")
         self.assertIn("--pin-tab", self.browser.calls[-1][0])
-

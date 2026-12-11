@@ -1,4 +1,4 @@
-from shared.tests.skill_fixture import SkillFixture
+from tests.skill_fixture import SkillFixture
 
 
 class BlindTests(SkillFixture):
@@ -8,4 +8,3 @@ class BlindTests(SkillFixture):
                              remove=["Fake Person", "Demo Employer"])
         for sensitive in ("Fake Person", "fake@", "000 000", "example.test", "Demo Employer"):
             self.assertNotIn(sensitive, result["preview"])
-

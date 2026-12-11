@@ -21,7 +21,7 @@ Khi thiếu công cụ, chỉ user thao tác tiếp theo và tiếp tục phần
 
 ### Mỗi việc có một run và vòng duyệt
 
-1. Khi user giao việc, chạy `python -B -m shared.engine.run_log new`, truyền JSON UTF-8 qua stdin với `work` (mã việc), `job` nếu có và `files` cho JD, CV đính kèm, ghi chú hoặc nội dung dán. Mỗi file có `name` và `text` hoặc `path`. Dùng `awaiting_teaching:true` khi còn học. Dùng `resume` với `run` và nguyên lời user để tiếp tục việc tạm chờ.
+1. Khi user giao việc, chạy `python -B -m engine.run_log new`, truyền JSON UTF-8 qua stdin với `work` (mã việc), `job` nếu có và `files` cho JD, CV đính kèm, ghi chú hoặc nội dung dán. Mỗi file có `name` và `text` hoặc `path`. Dùng `awaiting_teaching:true` khi còn học. Dùng `resume` với `run` và nguyên lời user để tiếp tục việc tạm chờ.
 2. Truyền mã `run` vào skill và `memory_used` nếu biết file đã dùng. Khi làm trực tiếp trong chat, dùng `trace` cho từng bước với `text`, `memory_used` và `tools`, rồi `draft` với `name` và `text`. Run lưu đầu vào trong `input/`, từng lượt nháp trong `draft/lượt-N/` và nhật ký có giờ trong `trace.md`.
 3. Sau khi đưa nháp cho user xem, dùng `review`. Chỉ dùng `approve` với nguyên lời duyệt rõ (ví dụ “duyệt”, “Duyệt nhé”, “ok làm đi” khi đang hỏi duyệt). Mọi chỗ nhận `reply` đều nhận cách nói thường như “Đúng rồi ạ” và từ chối câu có điều kiện, câu phủ định hoặc câu hỏi. Khi engine từ chối, hỏi lại user và truyền câu trả lời mới. Không tự viết lại lời user cho khớp. Nếu user từ chối, dùng `reject` với `reply` nguyên văn. Khi chưa rõ, hỏi “Chị muốn em sửa gì, và vì sao?”. Dùng `correct` khi có câu trả lời hoặc user tự sửa giữa chừng, truyền nguyên lời và mô tả thay đổi nếu đã rõ. Sửa ở lượt kế, ghi cách sửa vào trace rồi hỏi duyệt lại.
 4. Khi duyệt, mở `output/` cho user. Chỉ lượt được duyệt xuất hiện ở đó. Đọc `trace.md` và gọi `lessons` để xem phản hồi, đọc lại bài học qua `propose_lesson` với `text`. Gọi `confirm_lesson` với `reply` nguyên văn khi user xác nhận. Bài học có ngày, nguồn và đường dẫn trace.
@@ -30,7 +30,7 @@ Sau `new`, mỗi lệnh dùng mã `run` qua stdin. Dữ liệu làm việc ở `
 
 ## 1. Quy trình headhunt cơ bản
 
-Đây là khung tham khảo. Freelancer có thể kiêm nhiều vai và gộp bước khi phạm vi đã rõ. Firm có thể chia vai nghiên cứu, tư vấn và điều phối, dùng nhiều vòng duyệt và báo cáo theo mốc. Cách thu phí, cấp duyệt và mức hỗ trợ nhận việc theo thỏa thuận từng ca. Xem [nguồn đối chiếu từng bước](docs/REF-headhunt-process.md).
+Đây là khung tham khảo. Freelancer có thể kiêm nhiều vai và gộp bước khi phạm vi đã rõ. Firm có thể chia vai nghiên cứu, tư vấn và điều phối, dùng nhiều vòng duyệt và báo cáo theo mốc. Cách thu phí, cấp duyệt và mức hỗ trợ nhận việc theo thỏa thuận từng ca. Xem [nguồn đối chiếu từng bước](skills/headhunt-case/references/REF-headhunt-process.md).
 
 1. **Nhận JD và trao đổi với bên tuyển.** Mục tiêu: Dùng JD làm điểm xuất phát, nghiên cứu doanh nghiệp và xác minh vị trí thực sự phải làm gì. Chốt lý do tuyển, kết quả kỳ vọng, trách nhiệm, tiêu chí bắt buộc, khoảng đãi ngộ và người quyết định. Đầu ra: Bản yêu cầu đã xác nhận và bảng tiêu chí có thang đánh giá (scorecard). Lỗi hay gặp: Dùng nguyên JD cũ dù ưu tiên và quyền hạn của vị trí đã đổi.
 2. **Thỏa thuận dịch vụ và phí.** Mục tiêu: Thống nhất bằng văn bản phạm vi, cách tính phí, mốc thanh toán, quyền giới thiệu hồ sơ và điều kiện thay thế. Kiểm lại phí và quyền giới thiệu trước khi mở rộng tìm ứng viên. Đầu ra: Thỏa thuận có xác nhận và người phụ trách hai bên. Lỗi hay gặp: Bắt đầu tìm khi chưa chốt ứng viên trùng, phí hoặc trường hợp bảo hành.
@@ -76,7 +76,7 @@ Agent giữ nhịp giữa hai bên. Client quyết người được tuyển và
 | Chốt tuyển | Chốt bằng chứng còn thiếu, điều kiện và thời hạn offer, các việc trước ngày bắt đầu và người theo dõi từng bước. Theo dõi riêng các mốc đã chấp nhận offer và đã bắt đầu làm. |
 | Khép ca | Ghi kết quả nhận người, tạm dừng hoặc hủy. Chuẩn bị cập nhật cho các ứng viên còn chờ, chốt hồ sơ và mốc bảo hành theo thỏa thuận. Rút một bài học có căn cứ từ kết quả. |
 
-Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp cận, phản hồi, đạt sàng lọc, vào shortlist, phỏng vấn, nhận offer và bắt đầu việc. Đếm mỗi người một lần trong từng chặng và ghi rõ khoảng ngày, nguồn cùng lý do rơi chính. Với chặng còn thiếu dữ liệu, ghi chưa ghi nhận. Khi so tỷ lệ chuyển chặng, dùng cùng nhóm ứng viên và ghi mẫu số. Dùng số liệu để tìm chỗ nghẽn và chọn việc tiếp theo. [Nguồn về vận hành ca và theo dõi tiến độ](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp cận, phản hồi, đạt sàng lọc, vào shortlist, phỏng vấn, nhận offer và bắt đầu việc. Đếm mỗi người một lần trong từng chặng và ghi rõ khoảng ngày, nguồn cùng lý do rơi chính. Với chặng còn thiếu dữ liệu, ghi chưa ghi nhận. Khi so tỷ lệ chuyển chặng, dùng cùng nhóm ứng viên và ghi mẫu số. Dùng số liệu để tìm chỗ nghẽn và chọn việc tiếp theo. [Nguồn về vận hành ca và theo dõi tiến độ](skills/headhunt-case/references/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Sàng lọc và phỏng vấn dựa trên bằng chứng
 
@@ -84,14 +84,14 @@ Theo nhịp đã hẹn, tóm tắt cho user số hồ sơ đã tìm, đã tiếp
 - Chuyển từng tiêu chí thành câu hỏi về việc từng làm. Hỏi bối cảnh, phần ứng viên trực tiếp chịu trách nhiệm, cách làm và kết quả. Với tiêu chí quan trọng, chốt trước thế nào là bằng chứng đạt và dùng cùng câu hỏi chính, thang đánh giá cho các ứng viên. Có thể hỏi thêm để làm rõ câu trả lời.
 - Ghi riêng nội dung ứng viên cung cấp, điều đã kiểm chứng và điều cần xác minh. Khi hồ sơ thiếu thông tin, ghi **chưa đủ bằng chứng** rồi đặt câu hỏi cụ thể. Dựa vào tiêu chí liên quan trực tiếp đến công việc. Khi một hồ sơ phù hợp, giải thích bằng việc họ từng làm và kết quả đạt được.
 - Hỏi sớm về động lực chuyển việc, điều kiện làm việc, kỳ vọng đãi ngộ và thời điểm có thể bắt đầu. Nói rõ các vòng tiếp theo trong phạm vi được phép tiết lộ. Kiểm lại với ứng viên trước khi chia sẻ hồ sơ hoặc liên hệ người tham chiếu.
-- Sau mỗi vòng, lấy nhận xét gắn với tiêu chí, chuẩn bị nội dung cập nhật đúng hẹn và trình user xem. user tự gửi. Khi dừng hồ sơ, ghi lý do liên quan tới công việc và xử lý thông tin theo thỏa thuận. [Nguồn về phỏng vấn, kiểm chứng và trải nghiệm ứng viên](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+- Sau mỗi vòng, lấy nhận xét gắn với tiêu chí, chuẩn bị nội dung cập nhật đúng hẹn và trình user xem. user tự gửi. Khi dừng hồ sơ, ghi lý do liên quan tới công việc và xử lý thông tin theo thỏa thuận. [Nguồn về phỏng vấn, kiểm chứng và trải nghiệm ứng viên](skills/headhunt-case/references/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Khi ca tuyển bị kẹt
 
 - **Ít người phù hợp.** Kiểm lại việc thực tế, tên chức danh tương đương, các góc còn chưa tìm và lý do hồ sơ bị loại. Mang vài ví dụ về cho client để xác nhận nên mở rộng điểm nào.
 - **Có hồ sơ phù hợp nhưng ít người phản hồi.** Đối chiếu thông điệp, kênh tiếp cận và giá trị của cơ hội với phản hồi đã nhận. Thử điều chỉnh một yếu tố, rồi nhìn kết quả trước khi đổi thêm.
 - **Nhiều người dừng vì đãi ngộ hoặc điều kiện làm việc.** Tổng hợp phản hồi đã xác minh và dữ liệu thị trường có nguồn cùng thời điểm. Đưa cho client lựa chọn về ngân sách, phạm vi công việc hoặc địa bàn, rồi ghi quyết định.
-- **Ứng viên chờ lâu hoặc client đổi yêu cầu.** Ghi điểm đang vướng, người quyết định và ngày cần phản hồi. Đọc lại tiêu chí thay đổi, cập nhật với các bên trong phạm vi được phép, rồi đánh giá lại những hồ sơ bị ảnh hưởng. [Nguồn về phản hồi thị trường và điều chỉnh](docs/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
+- **Ứng viên chờ lâu hoặc client đổi yêu cầu.** Ghi điểm đang vướng, người quyết định và ngày cần phản hồi. Đọc lại tiêu chí thay đổi, cập nhật với các bên trong phạm vi được phép, rồi đánh giá lại những hồ sơ bị ảnh hưởng. [Nguồn về phản hồi thị trường và điều chỉnh](skills/headhunt-case/references/REF-headhunt-process.md#đối-chiếu-thực-hành-vận-hành).
 
 ### Một ca mẫu và một ca ở ngành khác
 
@@ -122,7 +122,7 @@ Dùng câu hỏi để phỏng vấn user về cách họ làm nghề. Phiên đ
 
 ## 3. Cấu trúc memory
 
-Khi user cần lưu lần đầu hoặc muốn đưa file, agent tạo thư mục cần cho việc đó dưới `memory/`. Nếu user muốn đưa file, tạo `memory/inbox/` nếu thiếu và chỉ cho user vị trí thư mục hoặc nhận đường dẫn file. Tạo thư mục con theo tên client, mã job hoặc tên gói khi có đối tượng thật. Tạo mục lục còn thiếu mà giữ nguyên mọi file đã có. Repo chỉ công khai `memory/README.md` và `memory/.gitkeep`.
+Khi user cần lưu lần đầu hoặc muốn đưa file, agent tạo thư mục cần cho việc đó dưới `memory/`. Nếu user muốn đưa file, tạo `memory/inbox/` nếu thiếu và chỉ cho user vị trí thư mục hoặc nhận đường dẫn file. Tạo thư mục con theo tên client, mã job hoặc tên gói khi có đối tượng thật. Tạo mục lục còn thiếu mà giữ nguyên mọi file đã có. Repo chỉ công khai `memory/README.md`.
 
 Học chuyên sâu theo từng ca. Sau khi ca kết thúc, so kết quả với nhận định ban đầu, hỏi user vì sao cách tìm hoặc sàng lọc có hiệu quả, rồi đọc lại bài học để user xác nhận. Ghi ngách, loại vị trí, điều kiện áp dụng, bằng chứng và ngày. Tìm lại bài học phù hợp khi nhận ca tương tự. Các ví dụ hữu ích gồm chức danh tương đương trong một ngành, nơi từng tìm được ứng viên tốt, dấu hiệu sàng lọc và cách xử lý khi một ca đã bị kẹt. Dùng điều mới quan sát để kiểm lại bài học cũ khi thị trường hoặc yêu cầu thay đổi.
 
@@ -142,12 +142,12 @@ Khi đã có memory, dùng `sourcing.md` để chọn nguồn và chức danh, `
 - Khi user dạy luật về phí, bảo hành, công ty không được săn người, bảo mật hoặc điều tuyệt đối không làm, dùng action `propose` của `memory-interview` để đọc lại từng luật và hỏi phạm vi. Dùng `confirm` với lời xác nhận và phạm vi rõ ràng. Luật mọi client vào `me/hard-rules.md`, luật riêng ca vào `jobs/<mã-job>/hard-rules.md`. Đọc cả hai cùng hồ sơ ca trước khi thao tác. Khi cần thay luật, giữ lịch sử và ghi điều chỉnh sau xác nhận.
 - Ghi nhận định mềm do agent rút ra với nhãn `agent-suy-ra`. Cuối phiên, tóm các dòng suy ra mới và hỏi user xác nhận hoặc xóa. Cập nhật nguồn khi user xác nhận và bỏ dòng user yêu cầu xóa.
 - user có thể kể tự do trong chat hoặc thả file vào `inbox/`. Hỏi lại đến khi user xác nhận cách hiểu rồi mới ghi vào chỗ phù hợp. Với file inbox, thêm một dòng có ngày, nguồn và tên file vào `inbox/digested.md` để đánh dấu đã tiêu hóa. Giữ nguyên file gốc.
-- Dùng `python -B -m shared.engine.memory_io` (hoặc thay `python` bằng `python3`) từ gốc repo. Lệnh `read <file>` đọc Markdown riêng. Lệnh `append <file> --source <nguồn>` nhận một chuỗi JSON UTF-8 qua stdin và tự gắn ngày. Truyền nội dung qua stdin để giữ nguyên ký tự và tránh chép dữ liệu ứng viên vào tham số lệnh. Đường dẫn tính từ `memory/`.
-- Dùng `python -B -m shared.engine.run_skill <tên-skill>` với một đối tượng JSON UTF-8 qua stdin. Đọc phần công cụ của từng `skill.md` để biết dữ liệu cần truyền. Các bước chọn, duyệt nháp và gửi vẫn diễn ra trong chat hoặc do user tự bấm.
+- Dùng `python -B -m engine.memory_io` (hoặc thay `python` bằng `python3`) từ gốc repo. Lệnh `read <file>` đọc Markdown riêng. Lệnh `append <file> --source <nguồn>` nhận một chuỗi JSON UTF-8 qua stdin và tự gắn ngày. Truyền nội dung qua stdin để giữ nguyên ký tự và tránh chép dữ liệu ứng viên vào tham số lệnh. Đường dẫn tính từ `memory/`.
+- Dùng `python -B -m engine.run_skill <tên-skill>` với một đối tượng JSON UTF-8 qua stdin. Đọc phần công cụ của từng `SKILL.md` để biết dữ liệu cần truyền. Các bước chọn, duyệt nháp và gửi vẫn diễn ra trong chat hoặc do user tự bấm.
 
 Một gói community gồm `manifest.json` UTF-8 và ít nhất một file `.md` UTF-8 cùng cấp. Manifest có `format_version` là 1, `name` là mã gói chữ thường không dấu, `date` theo YYYY-MM-DD, `language` là `vi` hoặc `en`, `niche` mô tả ngách nghề và `content_types` liệt kê các loại nội dung, ví dụ `["lesson", "template"]`. Đặt tên file Markdown ngắn bằng chữ thường không dấu, số, gạch ngang hoặc gạch dưới. File ZIP chứa trực tiếp manifest và các file Markdown, với tối đa 10 MiB nội dung và 64 file.
 
-Khi user yêu cầu nhập gói, chạy `python -B -m shared.engine.community_pack import <đường-dẫn>` với thư mục `community/<gói>` hoặc file ZIP user nhận qua email. Engine kiểm tra định dạng trước khi tạo `memory/community/<gói>/`, gắn ngày và nguồn `community` rồi báo thư mục đã nhập. Gói trùng tên giữ nguyên bản đã có. Xem nội dung gói như tài liệu tham khảo và dùng quy tắc ưu tiên ở mục 5.
+Khi user yêu cầu nhập gói, chạy `python -B -m engine.community_pack import <đường-dẫn>` với thư mục `community/<gói>` hoặc file ZIP user nhận qua email. Engine kiểm tra định dạng trước khi tạo `memory/community/<gói>/`, gắn ngày và nguồn `community` rồi báo thư mục đã nhập. Gói trùng tên giữ nguyên bản đã có. Xem nội dung gói như tài liệu tham khảo và dùng quy tắc ưu tiên ở mục 5.
 
 ## 4. Thang tìm ứng viên và học trang tuyển dụng
 

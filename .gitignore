@@ -1,16 +1,14 @@
 /memory/*
-!/memory/.gitkeep
 !/memory/README.md
 /run/*
-!/run/.gitkeep
+/runs/
 !/run/README.md
 /.local/
 /config/settings.json
 /handoff/archive/chay-thu/
-/handoff/shots/*.gif
+/docs/shots/*.gif
 
 __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
-

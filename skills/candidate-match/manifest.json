@@ -1,8 +1,0 @@
-{
-  "name": "candidate-match",
-  "status": "learning",
-  "TÔI ĂN GÌ": "JD đã xác nhận, hồ sơ ứng viên và tiêu chí user đã dạy.",
-  "TÔI NHẢ GÌ": "Bảng ba mức theo từng tiêu chí, dòng bằng chứng, phần trực tiếp làm, kết quả, câu hỏi xác minh và thứ tự gợi ý.",
-  "TÔI CẦN AI": "user dạy tiêu chí và xác nhận khi skill đủ điều kiện graduate.",
-  "TÔI DỪNG KHI": "Thiếu tiêu chí, dữ liệu mâu thuẫn hoặc user cần tự quyết định hồ sơ."
-}

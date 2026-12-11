@@ -24,12 +24,27 @@ Toàn bộ 61 phép thử mốc chạy dưới đường dẫn mới. Từng ski
 
 ## Việc cần làm
 
-- [ ] Triển khai theo giao diện đã chốt.
-- [ ] Chạy phép thử phù hợp và ghi kết quả.
+- [x] Triển khai theo giao diện đã chốt.
+- [x] Chạy phép thử phù hợp và ghi kết quả.
 
 ## Báo cáo
 
-Đang thực hiện.
+Đã gom mã dùng chung vào engine/, phép thử chung vào tests/ và mã riêng vào scripts/ của từng skill. 11 skill hiện có dùng SKILL.md làm nguồn mô tả. Mô tả thuận tiện cho danh mục cục bộ được đặt trên một dòng; mô tả có dấu được mã hóa UTF-8. Danh mục không cần đọc tài liệu còn lại của skill hoặc chạy mã. Skill học nghề tiếp tục cập nhật memory trực tiếp khi ca đang chờ học. Lệnh tạo bản thử chuyển vào runs/_trials/ và vẫn bỏ qua dữ liệu người dùng cũ. Git tiếp tục bỏ qua run/ để phần lưu trữ có thể đọc ca cũ.
+
+~~~text
+> py -3.14 -B -m tests.run
+----------------------------------------------------------------------
+Ran 62 tests in 14.190s
+
+OK
+> py -3.14 -B -m engine.build_arsenal --check
+ARSENAL indexes are up to date.
+> git diff --cached --check
+> (kiểm đổi sai tên skill trong bản xuất tạm)
+PASS: changing a skill name makes the scaffold check fail
+~~~
+
+Đã kiểm trên Windows với Python 3.14. Chờ kiểm môi trường Linux sau khi ráp CI. [Agent Skills](https://agentskills.io/specification)
 
 ## Soát
 

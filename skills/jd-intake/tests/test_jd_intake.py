@@ -1,4 +1,4 @@
-from shared.tests.skill_fixture import SkillFixture, intake_approval
+from tests.skill_fixture import SkillFixture, intake_approval
 
 
 class IntakeTests(SkillFixture):
@@ -56,4 +56,3 @@ class IntakeTests(SkillFixture):
         self.assertNotIn("engagement_reminder", complete)
         retry = self.invoke("jd-intake", job="fake-role", jd=jd)
         self.assertNotIn("engagement_reminder", retry)
-

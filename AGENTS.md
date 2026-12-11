@@ -5,8 +5,8 @@
 ## Vận hành phiên bản hiện tại
 
 1. Đọc `HARNESS.md`, mục lục `memory/MEMORY.md` nếu có và phần memory liên quan. Xem các dòng `user-xác-nhận` trong `memory/me/` hoặc gọi `memory-interview` với action `gaps` nếu sẵn Python.
-2. Trước mỗi việc, xem `shared/engine/ARSENAL.md`, mục lục engine và mục lục memory của skill liên quan. Đọc `skill.md` và `manifest.json` của skill sắp dùng.
-3. Khi user nói “Tạo bản thử mới” hoặc “Create a new trial”, chạy `python -B -m shared.engine.trial new` từ dự án chính rồi trả đường dẫn. Nếu user chọn tên, truyền thêm tên đó. Nếu thiếu Python, dùng hướng dẫn cài trong HARNESS.
+2. Trước mỗi việc, xem `engine/ARSENAL.md`, mục lục memory của skill liên quan. Đọc `SKILL.md` của skill sắp dùng.
+3. Khi user nói “Tạo bản thử mới” hoặc “Create a new trial”, chạy `python -B -m engine.trial new` từ dự án chính và trả đường dẫn trong `runs/_trials/`. Nếu user chọn tên, truyền thêm tên đó. Nếu thiếu Python, dùng hướng dẫn cài trong HARNESS.
 
 ## Phiên đầu
 
@@ -22,8 +22,8 @@ Mỗi việc mở một run theo HARNESS. Lưu đầu vào và nháp, hỏi duy�
 ## Lệnh
 - Cài đặt: Python 3.11 trở lên. Chrome và công cụ trình duyệt lấy theo nhu cầu như trong HARNESS.md.
 - Chạy: mở thư mục dự án trong agent và giao việc theo HARNESS.md.
-- Test toàn bộ: `python -B -m shared.tests.run` · một file: `python -B -m unittest shared.tests.test_run_log`.
-- Kiểm mục lục: `python -B -m shared.engine.build_arsenal --check`.
+- Test toàn bộ: `python -B -m tests.run` · một file: `python -B -m unittest tests.test_run_log`.
+- Kiểm mục lục: `python -B -m engine.build_arsenal --check`.
 
 ## Tài liệu của dự án
 - `docs/design.md`: thiết kế đã chốt — mục tiêu, phạm vi, kiến trúc, luồng dữ liệu, giao diện giữa các phần, phép thử nghiệm thu. Đổi kiến trúc thì sửa file này trước khi sửa code; chỉ mô tả hiện trạng, lý do nằm ở `docs/decisions/`.

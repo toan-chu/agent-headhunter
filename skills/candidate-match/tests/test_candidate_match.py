@@ -1,8 +1,8 @@
 import json
 
-from shared.engine.memory_io import append_note
-from shared.engine.workspace import write_json
-from shared.tests.skill_fixture import SkillFixture, intake_approval
+from engine.memory_io import append_note
+from engine.workspace import write_json
+from tests.skill_fixture import SkillFixture, intake_approval
 
 
 class MatchingTests(SkillFixture):
@@ -128,4 +128,3 @@ class MatchingTests(SkillFixture):
         with self.assertRaisesRegex(ValueError, "cần bổ sung bối cảnh và xác nhận lại"):
             self.invoke("candidate-match", job="fake", text="WMS")
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), legacy)
-

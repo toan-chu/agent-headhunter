@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from shared.tests.skill_fixture import SkillFixture
+from tests.skill_fixture import SkillFixture
 
 
 class OutreachTests(SkillFixture):
@@ -10,4 +10,3 @@ class OutreachTests(SkillFixture):
         send.assert_not_called()
         self.assertEqual(result["status"], "draft")
         self.assertIn("Fake Person", result["body"])
-
