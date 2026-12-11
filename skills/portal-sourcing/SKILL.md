@@ -5,7 +5,7 @@ description: "Làm theo công thức đã xác nhận trên trang tuyển dụng
 
 # portal-sourcing
 
-Dùng ở bậc thứ hai khi user đã xác nhận trang tuyển dụng, phạm vi và quyền sử dụng.
+Dùng ở bậc thứ hai khi người dùng đã xác nhận trang, phạm vi và phương thức tự động được trang cho phép. Với LinkedIn, soạn truy vấn hoặc bộ lọc để người dùng tự thực hiện rồi nhập các hồ sơ được chọn. [Chính sách phần mềm của LinkedIn](https://www.linkedin.com/help/linkedin/answer/a1341387)
 
 1. Nhờ user tự đăng nhập và để đúng một tab. Dùng hồ sơ Chrome đã mở hoặc hồ sơ riêng do engine giữ dưới .local/.
 2. Dạy từng bước được quan sát rồi trình đúng thao tác để user duyệt. Graduate chỉ mở quyền tự chạy các bước đã học.

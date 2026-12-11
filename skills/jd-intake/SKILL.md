@@ -7,7 +7,7 @@ description: "Nhận JD hoặc yêu cầu tuyển mới, làm rõ bối cảnh v
 
 Dùng khi user đưa yêu cầu tuyển mới hoặc bổ sung thông tin cho một job.
 
-1. Nghiên cứu doanh nghiệp trước khi chốt tiêu chí. Dùng nguồn đã có qua `client-research` hoặc hỏi user công ty bán gì, cho ai và vị trí thực sự làm gì. Khi memory trống, dùng câu hỏi ở HARNESS mục 2.
+1. Nghiên cứu doanh nghiệp trước khi chốt tiêu chí. Dùng nguồn đã có qua `client-research` hoặc hỏi công ty bán gì, cho ai và vị trí thực sự làm gì. Khi cần hỏi thêm, dùng [bộ câu hỏi nghề](../headhunt-case/references/process.md#bộ-câu-hỏi-phỏng-vấn-theo-từng-bước).
 2. Đọc JD và ghi chú ca. Đối chiếu công việc thực tế với JD, cho user xem bối cảnh, các điểm lệch, giả định và bảng tiêu chí.
 3. Xin xác nhận rõ về đúng bảng vừa xem. Ghi `user` nếu user tự xác nhận hoặc `client qua user` nếu user chuyển lại lời của client. Giữ nguyên câu xác nhận và giờ có múi giờ.
 

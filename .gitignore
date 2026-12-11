@@ -3,6 +3,14 @@
 /run/
 /runs/
 /.local/
+/.venv/
+/.agents/skills/
+/.claude/skills/
+/.codex/config.toml
+/.mcp.json
+/.env
+/.env.*
+!/.env.example
 /config/settings.json
 /handoff/archive/chay-thu/
 /docs/shots/*.gif

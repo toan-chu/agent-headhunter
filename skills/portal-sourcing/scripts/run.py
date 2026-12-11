@@ -173,6 +173,8 @@ def _browser(root, data, config, host, selected=None):
 def run(data, root):
     action = data.get("action", "snapshot")
     host = _site(data)
+    if host == "linkedin.com" or host.endswith(".linkedin.com"):
+        raise ValueError("Dùng bộ lọc thủ công trên LinkedIn rồi nhập hồ sơ đã chọn vào ca.")
     require_site(root, host)
     if action not in READS | {"teach", "propose", "execute", "prepare-profile"}:
         raise ValueError("Chỉ cho xem tab hoặc chạy một bước tuyển dụng từ recipe, không nhận lệnh mạng tự do.")

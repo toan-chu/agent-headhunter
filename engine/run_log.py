@@ -2,7 +2,7 @@
 
 import argparse
 from datetime import datetime
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import re
@@ -131,24 +131,48 @@ def _open_run(root, data):
     return _result(directory, state)
 
 
+def _draft_digest(directory):
+    """Bind an approval to the exact files and contents offered for review."""
+    snapshot = sha256()
+    for item in sorted(directory.rglob("*"), key=lambda path: path.relative_to(directory).as_posix()):
+        if item.resolve() != item or item.is_symlink():
+            raise ValueError("Bản nháp chứa đường dẫn liên kết. Lưu nội dung thực trong ca trước khi duyệt.")
+        if item.is_file():
+            snapshot.update(item.relative_to(directory).as_posix().encode("utf-8") + b"\0")
+            with item.open("rb") as source:
+                snapshot.update(file_digest(source, "sha256").digest())
+    return snapshot.hexdigest()
+
+
 def _review_output(directory, state, state_file, reply):
     """Publish the reviewed draft and complete a previously interrupted approval."""
     output = _run_path(directory, "output")
     pending = state.get("publishing")
+    expected = state.get("review_digest")
+    draft = _round(directory, state)
     if output.exists() and not output.is_dir():
         raise ValueError("Đường dẫn kết quả phải là một thư mục của ca.")
     if pending and pending["round"] != state["round"]:
         raise ValueError("Lượt đang xuất không khớp với lượt nháp hiện tại.")
+    changed = "Nội dung nháp đã thay đổi. Mở lượt sửa và trình lại để duyệt."
+    if expected and _draft_digest(output if output.exists() else draft) != expected:
+        if pending and not output.exists():
+            state.pop("publishing")
+            write_json(state_file, state)
+        raise ValueError(changed)
     if not pending:
         if output.exists():
             raise ValueError("Đã có thư mục kết quả chưa khớp lượt duyệt. Giữ lại để người dùng kiểm tra.")
         state["publishing"] = {"round": state["round"], "reply": reply}
         write_json(state_file, state)
     if not output.exists():
-        draft = _round(directory, state)
         with TemporaryDirectory(prefix=".duyet-", dir=directory) as temporary:
             staged = Path(temporary) / "output"
             shutil.copytree(draft, staged)
+            if expected and _draft_digest(staged) != expected:
+                state.pop("publishing")
+                write_json(state_file, state)
+                raise ValueError(changed)
             staged.rename(output)
     _trace(directory, "User duyệt", reply=state.pop("publishing")["reply"], round=state["round"])
     state["status"] = "approved"
@@ -202,8 +226,10 @@ def command(root, action, data):
                 temp.write_text(text, encoding="utf-8", newline="\n")
             _trace(directory, "Lưu nháp", file=name, memory=data.get("memory_used", []), tools=data.get("tools", []))
         elif action == "review" and state["status"] == "working":
-            if not any(_round(directory, state).iterdir()):
+            draft = _round(directory, state)
+            if not any(draft.iterdir()):
                 raise ValueError("Cần bản nháp trước khi hỏi user duyệt.")
+            state["review_digest"] = _draft_digest(draft)
             state["status"] = "awaiting_review"
             _trace(directory, "Mời user duyệt", round=state["round"])
         elif action in {"reject", "correct"} and active:
@@ -222,6 +248,7 @@ def command(root, action, data):
                 elif state["status"] in {"awaiting_review", "awaiting_feedback"} or any(_round(directory, state).iterdir()):
                     state["status"] = "working"
                     state["round"] += 1
+                    state.pop("review_digest", None)
                     _round(directory, state).mkdir(exist_ok=True)
         elif action == "approve" and state["status"] == "awaiting_review":
             reply = _text(data["reply"])

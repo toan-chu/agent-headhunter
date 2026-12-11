@@ -2,28 +2,20 @@
 
 > Trợ lý giúp headhunter nhận ca tuyển, tìm hồ sơ và chuẩn bị kết quả để duyệt bằng Codex hoặc agent khác.
 
-## Vận hành phiên bản hiện tại
+## Vận hành ca tuyển
 
-1. Đọc `HARNESS.md`, mục lục `memory/MEMORY.md` nếu có và phần memory liên quan. Xem các dòng `user-xác-nhận` trong `memory/me/` hoặc gọi `memory-interview` với action `gaps` nếu sẵn Python.
-2. Trước mỗi việc, xem `engine/ARSENAL.md`, mục lục memory của skill liên quan. Đọc `SKILL.md` của skill sắp dùng.
-3. Khi user nói “Tạo bản thử mới” hoặc “Create a new trial”, chạy `python -B -m engine.trial new` từ dự án chính và trả đường dẫn trong `runs/_trials/`. Nếu user chọn tên, truyền thêm tên đó. Nếu thiếu Python, dùng hướng dẫn cài trong HARNESS.
-
-## Phiên đầu
-
-Chưa có memory đã xác nhận thì chào và mời “Trước khi làm, chị dạy em cách chị làm nghề nhé.” Mỗi lượt hỏi 1–2 câu theo HARNESS mục 2. Đọc lại để user xác nhận rồi lưu.
-
-- Khi đủ hồ sơ làm việc, cách nhận JD, sàng lọc và luật cơ bản, hỏi “Chị để JD ở đâu, hay cần em làm gì?”
-- Nếu user dán JD giữa buổi dạy, lưu vào `input/` của run ở trạng thái chờ học. Nói phần còn thiếu. Nếu user nói “làm luôn”, tiếp tục run đó.
-- Có memory thì vào việc theo cách đã học. Bước chưa dạy thì dùng HARNESS và hỏi 1–2 câu. Kiểm công cụ lúc cần.
-
-Khi làm trên trang tuyển dụng, dùng agent-browser trong Chrome của user và áp giới hạn ở cấu hình. User tự bấm gửi tin, InMail và kết nối. Chỉ ghi graduated sau lựa chọn rõ ràng của user, kèm nguyên văn và giờ.
-Mỗi việc mở một run theo HARNESS. Lưu đầu vào và nháp, hỏi duyệt rồi mới có `output/`. Ghi phản hồi nguyên văn và chỉ học vào `memory/` sau xác nhận. Nếu khả năng của môi trường chưa rõ, nói điểm đang vướng bằng lời thường.
+- Với yêu cầu tuyển dụng, đọc [skill điều hành ca](skills/headhunt-case/SKILL.md) trước. Nếu người dùng đưa mô tả công việc (JD), mở ca ngay và hỏi phần còn thiếu khi cần. Nếu họ nêu mã ca, xem trạng thái và làm tiếp bước còn mở.
+- Dùng mục lục `memory/MEMORY.md` và ghi chú đã xác nhận nếu có. Chọn skill theo `description`, mở `SKILL.md` của skill đó và chỉ tra `engine/ARSENAL.md` khi cần công cụ. Các file vận hành chính đều đọc được trực tiếp từ thư mục này.
+- Khi người dùng nói “Tạo bản thử mới” hoặc “Create a new trial”, chạy `python -B -m engine.trial new` rồi trả thư mục trong `runs/_trials/`. Khi thiếu công cụ, tiếp tục phần có thể làm và chỉ rõ bước còn vướng.
+- Chỉ dùng nguồn người dùng cho phép. Các bước duyệt gắn với phiên bản tiêu chí hoặc lượt nháp. Dùng biểu mẫu xác nhận trực tiếp khi ứng dụng hỗ trợ hoặc trả lệnh duyệt cho người dùng. Người dùng tự đăng nhập, gửi tin, gửi hồ sơ, quyết định tuyển dụng và thanh toán.
 
 ## Lệnh
-- Cài đặt: Python 3.11 trở lên. Chrome và công cụ trình duyệt lấy theo nhu cầu như trong HARNESS.md.
-- Chạy: mở thư mục dự án trong agent và giao việc theo HARNESS.md.
-- Test toàn bộ: `python -B -m tests.run` · một file: `python -B -m unittest tests.test_run_log`.
+
+- Cài đặt: Python 3.11 trở lên, rồi dùng `python -B -m engine.bootstrap codex`, `claude` hoặc `both`. Dùng `py -3.14` nếu Windows đang trỏ lệnh Python sang Microsoft Store.
+- Chạy: mở thư mục dự án trong agent và giao việc theo README. Công cụ có thể nhận JSON UTF-8 qua `python -B -m engine.case`.
+- Test toàn bộ: `python -B -m tests.run`. Một file: `python -B -m unittest tests.test_run_log`.
 - Kiểm mục lục: `python -B -m engine.build_arsenal --check`.
+- Lint và kiểu dữ liệu: cài `requirements-dev.txt` và `requirements-mcp.txt`, rồi chạy `python -B -m ruff check engine skills tests` và `python -B -m mypy`.
 
 ## Tài liệu của dự án
 - `docs/design.md`: thiết kế đã chốt — mục tiêu, phạm vi, kiến trúc, luồng dữ liệu, giao diện giữa các phần, phép thử nghiệm thu. Đổi kiến trúc thì sửa file này trước khi sửa code; chỉ mô tả hiện trạng, lý do nằm ở `docs/decisions/`.
@@ -47,7 +39,7 @@ Mỗi việc mở một run theo HARNESS. Lưu đầu vào và nháp, hỏi duy�
 
 ## Git và pull request
 - Luật phải đúng mọi lần thì giao cho máy giữ, không trông vào agent nhớ: dựng ngay khi tạo dự án một CI chạy test và lint cho mọi pull request, một bước quét bí mật trước khi commit, và nhờ người giữ quyền repo khoá nhánh chính chỉ nhận merge qua pull request đã xanh.
-- Không push thẳng lên nhánh chính. Mỗi phần việc một nhánh tên `<MÃ>-<số>-<tên-ngắn>`, xong thì push nhánh và mở pull request.
+- Mỗi phần việc một nhánh tên `<MÃ>-<số>-<tên-ngắn>`, xong thì commit cục bộ. Khi người dùng cho phép gửi lên GitHub, push nhánh và mở pull request.
 - Pull request ghi: phần việc nào, đã đổi gì, lệnh test và kết quả, ảnh chụp nếu có giao diện, rủi ro còn lại. Test tự động của repo phải xanh trước khi xin duyệt; người có quyền trên repo duyệt và merge.
 - Trước khi làm, kéo nhánh chính mới nhất về; trùng sửa với người khác thì báo, không ghi đè thay đổi của họ.
 - Không commit mật khẩu, khoá, token hay file cấu hình chứa chúng: bí mật nằm trong `.env` (đã có trong `.gitignore`), repo chỉ giữ `.env.example`. Lỡ đẩy bí mật lên thì báo ngay để đổi khoá; xoá file sau đó không đủ vì lịch sử git vẫn giữ.

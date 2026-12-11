@@ -1,140 +1,67 @@
-# 💬 agent-headhunter v0.1.0
+# agent-headhunter v0.2.0
 
-**A recruiting assistant you work with and teach through chat.**\
-Ask it to clarify a role, find candidates, review CVs, or prepare material for the hiring company.\
-You review and approve its work. The recruiting practices you teach and confirm are saved in the project folder on your computer.
+![MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![Agent Skills](https://img.shields.io/badge/Agent%20Skills-%2B%20MCP-404cbe) ![Kiểm trên Windows](https://img.shields.io/badge/%C4%91%C3%A3%20ki%E1%BB%83m-Windows-176d9e) ![79 phép thử đạt](https://img.shields.io/badge/ph%C3%A9p%20th%E1%BB%AD-79%20%C4%91%E1%BA%A1t-brightgreen)
 
-📄 [MIT license](LICENSE) · 🧪 **53 automated checks** · [Đọc tiếng Việt](README.vi.md)
+> **Trợ lý giúp headhunter xử lý ca tuyển, từ mô tả công việc đến danh sách ứng viên để duyệt.**
+> Bạn đưa mô tả công việc và nguồn hồ sơ → agent lập tiêu chí, đối chiếu hồ sơ, soạn nháp → bạn xem kết quả và làm tiếp bằng mã ca.
 
-## 🎯 Who does what
+## 🎯 Ai làm gì
 
-- **You** teach your approach, confirm hiring criteria, choose sources, and approve the results. You sign in and contact people yourself.
-- **The assistant** clarifies the role, finds and organizes evidence, prepares drafts, and remembers the rules you confirm. You can ask in plain language.
+| Vai trò | Việc | Cần biết code? |
+| --- | --- | --- |
+| Bạn | Giao ca, chỉ nguồn được phép dùng, chốt tiêu chí và quyết định ai cần xác minh hoặc giới thiệu. | Không |
+| Agent | Mở và tiếp tục ca, tìm trong nguồn đã cho phép, dẫn bằng chứng, soạn nháp, nhắc việc còn chờ. | Không |
+| Người bảo trì | Sửa công cụ và chạy các kiểm tra khi cập nhật repo. | Có |
 
-## 🔄 How it works
-
-~~~text
-Download ChatGPT > Open the folder in Codex > Assistant reads the guide
-         |
-         v
-First chat: "Before we start, please teach me how you recruit."
-         |
-         v
-Teach > Assign work or paste a JD > run/ (a folder for this task)
-                                     |
-                                     v
-                          Input > Draft + trace (activity log)
-                                     |
-                                     v
-                          Approve? ----- Needs changes > Give feedback
-                              |                        > Log + new draft
-                              |                             |
-                              |<----------------------------+
-                          Approved
-                              |
-                              v
-                        output/ (approved draft)
-                              |
-                              v
-                    Review a lesson > You confirm > memory/
-~~~
-
-If you have already taught it, the assistant starts working and asks only when it reaches a step it still needs to learn. You can paste a JD during teaching. The assistant saves it, tells you what it still needs to learn, and picks up that same task when you say **start now** or finish teaching.
-
-### 🔍 Where the assistant looks for candidates
+## 🔄 Luồng chạy
 
 ~~~text
-Confirmed JD and hiring criteria
-   |
-   v
-CV folder on your computer
-   | need more candidates
-   v
-Recruiting tool you've paid for or are authorized to use
-   | no suitable tool
-   v
-DuckDuckGo > You approve the query > Assistant runs it
-
-Each source > Record source and search angle > Merge duplicates > Review
+Bạn gửi JD hoặc mã ca
+  -> Agent nhận ca và trình bảng tiêu chí
+  -> Bạn chốt tiêu chí
+  -> Agent đọc nguồn được phép, đối chiếu hồ sơ và soạn nháp
+  -> Bạn duyệt lượt nháp
+  -> Agent chỉ chỗ lưu kết quả và tiếp tục theo dõi tiến độ
 ~~~
 
-The three angles are the hiring company’s **suppliers, customers, and competitors**. The assistant asks which organizations are off-limits before it looks.
+## 🚀 Cài đặt
 
-## 🚀 Setup
+1. Tải repo về, mở **thư mục agent-headhunter** trong Codex hoặc Claude Code. Cài Python 3.11 trở lên nếu máy chưa có. [Tải Python](https://www.python.org/downloads/)
+2. Nhắn agent “Chuẩn bị skill headhunt cho thư mục này”. Agent đọc [AGENTS.md](AGENTS.md). Lệnh cài bộ skill là `python -B -m engine.bootstrap codex` hoặc `python -B -m engine.bootstrap claude`. Mở chat mới sau khi cài để ứng dụng hiện skill. Nếu `python` trên Windows mở Microsoft Store, dùng `py -3.14` hoặc bản Python phù hợp đang có. Một số máy macOS/Linux dùng `python3`.
+3. Nhắn “Tạo bản thử mới và mở một ca với JD mẫu”. Bộ mẫu toàn dữ liệu giả, chạy được với Python. Agent có thể dùng ngay [cách điều hành ca](skills/headhunt-case/SKILL.md) qua terminal của dự án.
 
-1. **Get the ChatGPT desktop app.** Install and open it, sign in, and choose **Codex**. [Download ChatGPT](https://chatgpt.com/download/) · [ChatGPT desktop app](https://learn.chatgpt.com/docs/app).
-2. **Download the project from GitHub.** On the agent-headhunter page, choose **Code → Download ZIP**. Open **Downloads**. On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click the ZIP. If Windows makes two folders with the same name, open the inner one until you see AGENTS.md directly inside. [Project on GitHub](https://github.com/toan-chu/agent-headhunter) · [How to download a ZIP](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
-3. **Open the folder in a local project.** In Codex, add a project on your computer and select the folder you found. If the project already exists, use its menu and choose **Edit project → Add folder**. If it has several folders, use **Make primary** for agent-headhunter and start a new chat in that project. [Local project guide](https://learn.chatgpt.com/docs/projects#use-local-projects-for-folders-and-codebases).
-4. **Say “Hi, help me teach you how I recruit.”** You can start chatting right away. If Codex asks to run a command when reading a file or saving a rule, read the request and allow it if it matches what you asked it to do.
-5. **Point to your CV folder if you have one.** Use your existing folder, or create a cv-database folder next to the project when needed. Say “My CVs are in this folder” and give its location. The assistant reads files where they are and will tell you if the app needs access to that folder.
+### 🔌 Kết nối MCP nếu cần
 
-~~~text
-Downloads
-  agent-headhunter-main
-    agent-headhunter-main   <-- choose the folder with AGENTS.md
-      AGENTS.md
-  cv-database              <-- optional CV folder, outside the project
+MCP là cách để ứng dụng agent gọi công cụ trực tiếp. Tạo môi trường Python riêng cho repo bằng `python -m venv .venv`. Dùng Python của môi trường đó để cài `-m pip install -r requirements-mcp.txt` và chạy `-B -m engine.bootstrap codex --mcp-config` hoặc `-B -m engine.bootstrap claude --mcp-config`. Trên Windows, lệnh Python của môi trường là `.\.venv\Scripts\python.exe`. Trên macOS/Linux dùng /./.venv/bin`python`.
+
+Chép cấu hình do lệnh in ra vào `.codex/config.toml` với Codex hoặc `.mcp.json` với Claude Code. Nếu có cấu hình sẵn, nhờ agent thêm mục mới vào file đó. Mở lại chat sau khi ứng dụng nạp cấu hình dự án. Agent khác có hỗ trợ MCP cục bộ dùng cùng lệnh `python -B -m engine.mcp_server` với thư mục chạy là thư mục repo. Agent có quyền đọc file và terminal cũng có thể dùng thẳng `skills/headhunt-case/SKILL.md` và `python -B -m engine.case`. [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
+
+## 📋 Dùng thế nào
+
+- **Nhận ca mới.** “Đây là JD trưởng ca kho. Lập tiêu chí bắt buộc và điểm cộng, rồi dùng các hồ sơ trong thư mục tôi chỉ định.” Agent lưu JD và đưa mã ca, bảng tiêu chí và phần cần làm rõ.
+- **Kiểm danh sách.** “Đối chiếu các hồ sơ khác nhau ở tiêu chí nào? Soạn câu hỏi xác minh và nháp tin tiếp cận.” Agent dẫn đoạn bằng chứng, ghi các điểm còn thiếu hoặc mâu thuẫn và chuẩn bị hồ sơ lược thông tin nhận diện.
+- **Duyệt hay sửa.** Duyệt phiên bản tiêu chí rồi duyệt đúng lượt nháp. Nếu ứng dụng có biểu mẫu xác nhận, dùng biểu mẫu agent mở. Nếu cần dùng terminal, sao chép lệnh duyệt agent đưa, rồi nhập lời xác nhận trực tiếp. Bạn tự quyết định tuyển, gửi tin hay chuyển hồ sơ.
+- **Làm tiếp.** “Tiếp tục ca <mã-ca>. Ứng viên A đã phỏng vấn, nhắc tôi theo dõi phản hồi ngày 15.” Agent mở đúng trạng thái, ghi mốc và cho biết ai cần làm gì tiếp theo trong phiên.
+- **Dạy cách làm riêng.** Nêu quy tắc ngay lúc cần và xác nhận cách agent hiểu. Kinh nghiệm dùng lại nằm trong `memory/`, dữ liệu của từng ca nằm trong `runs/<mã-ca>/`. Bản đã duyệt nằm ở thư mục `output/` của ca. Ca đã tạo ở bản cũ vẫn mở bằng mã cũ.
+
+## ❓ Hỏng thì làm gì
+
+- **Agent chưa thấy skill.** Kiểm đã mở đúng thư mục repo, chạy lại lệnh cài bộ skill rồi mở chat mới. Hoặc giao agent đọc [skill điều hành ca](skills/headhunt-case/SKILL.md) trực tiếp.
+- **Hồ sơ không đọc được.** Xem mục file lỗi trong kết quả nhập. Thử cung cấp TXT, Markdown hoặc DOCX. Xem [cách xử lý tệp ảnh, PDF và PowerShell](HARNESS.md#công-cụ-tuỳ-nguồn).
+- **Chưa thấy kết quả đã duyệt.** Gửi lại mã ca để agent đọc số lượt và đường dẫn thực tế. Sau một lần sửa, hãy lấy lệnh duyệt của lượt mới nhất.
+- **Trang tuyển dụng yêu cầu đăng nhập hoặc xác minh.** Tự mở trang và xử lý. Với trang hạn chế tự động hóa, nhờ agent soạn bộ lọc hoặc nhập hồ sơ bạn đã chọn.
+
+## 🧪 Kiểm tra và bảo trì
+
+Chạy trong môi trường Python của dự án.
+
+~~~sh
+python -m pip install -r requirements-dev.txt -r requirements-mcp.txt
+python -B -m tests.run
+python -B -m engine.build_arsenal --check
+python -B -m ruff check engine skills tests
+python -B -m mypy
+python -B -m pre_commit install
 ~~~
 
-🔧 **Tools you may need later.** The assistant may ask for Python to read files, save what you teach, and create documents. Chrome and agent-browser are for recruiting sites. Node.js provides npm if you install agent-browser using npm. The assistant checks each tool when needed and shows you what to click. [Python](https://www.python.org/downloads/) · [Chrome](https://www.google.com/chrome/) · [Node.js](https://nodejs.org/en/download) · [agent-browser](https://agent-browser.dev/installation).
-
-## 📋 How to use it
-
-### 🧰 What the assistant can help with
-
-✅ Ready to use · 🧪 Needs your teaching or a check on your source · 🔜 Planned
-
-| Stage | Task | Status | What to say |
-| --- | --- | --- | --- |
-| Intake | Read and clarify a JD (job description) | ✅ | “Read this JD and ask me about anything unclear.” |
-| Intake | Research the hiring company | 🧪 | “Find what the company sells, who buys it, and what this role does. Include sources.” |
-| Intake | Confirm the scorecard (the hiring criteria used to review CVs) | ✅ | “Show me the must-haves and nice-to-haves so I can confirm them.” |
-| Sourcing | Map the market from three angles | 🧪 | “Show me suppliers, customers and competitors. Ask me which companies to avoid.” |
-| Sourcing | Search your local CV folder | ✅ | “Look through my CV folder and rank candidates against the confirmed criteria.” |
-| Sourcing | Find and filter candidates on your recruiting site | 🧪 | “I use this site. Ask me to approve each step of the first search.” |
-| Sourcing | Use Boolean search (keywords with conditions) on DuckDuckGo | 🧪 | “Draft searches using the criteria and three angles. Show me the queries before running them.” |
-| Sourcing | Read multiple CVs and merge duplicates | ✅ | “Read these CVs, merge duplicates, and flag files you could not read.” |
-| Screening | Score using evidence and show what is unclear | ✅ | “Who has done the work directly? What should I still ask?” |
-| Screening | Prepare an anonymized profile for the hiring company | ✅ | “Draft an anonymized profile from this CV for me to review.” |
-| Outreach | Draft an outreach or follow-up message | ✅ | “Write a short intro and a message to follow up later.” |
-| Outreach | Schedule automatic follow-up reminders | 🔜 | “When reminders are available, remind me to follow up in three days.” |
-| Interviews | Draft interview and reference-check questions | 🧪 | “Prepare questions about direct experience and a short reference-check guide.” |
-| Tracking | Track hiring stages and who has the right to submit a candidate | ✅ | “Record the interview stage and check who introduced this candidate.” |
-| Tracking | Prepare a weekly update for the hiring company | ✅ | “Summarize this week’s recorded progress for my review.” |
-| Closing | Schedule reminders for offer, start date and guarantee | 🔜 | “When reminders are available, remind me before the start date and the guarantee deadline.” |
-| Documents | Create a company research deck (slides) from sourced facts | ✅ | “Make slides from these verified findings and cite each source.” |
-| Learning | Review lessons after a search | ✅ | “Review the log, suggest a lesson, and ask before saving it.” |
-| Learning | Share and import community materials | ✅ | “Show me the anonymized pack before I share it, or import this pack.” |
-
-### 💬 Teach, correct and approve
-
-- **Teach.** Describe how you clarify a role, choose candidates, screen and apply rules. The assistant asks one or two questions at a time. Say **correct** when it reads back the rule accurately, then say whether it applies to every client or just this search.
-- **Correct.** You can say “Move stock control ahead of scheduling, because inventory errors are the main problem.” The assistant logs your feedback, revises and presents a new draft.
-- **Approve.** When the hiring criteria are right, say “I confirm this scorecard.” When the assistant asks you to approve a result, say **approve** to get the finished files. Say **needs changes, please revise…** to go through another round. At the end, the assistant reads back a lesson so you can decide whether to save it.
-- **Graduate.** After reviewing the steps you taught for a task, say **Graduate** if you want the assistant to do those steps on its own next time. Choose **Teach more** if you want to keep approving each step.
-
-### 📂 Your folders
-
-| Name | What it holds |
-| --- | --- |
-| [memory/](memory/README.md) | Your private recruiting knowledge, rules, confirmed scorecards and merged candidate records. |
-| [run/](run/README.md) | A folder for each task, with input/, drafts in draft/, trace.md for the activity log, and output/ once approved. |
-| Your CV folder | A folder you choose outside this project. The assistant reads files there and keeps the originals in place. |
-
-Git (the tool that publishes project changes to GitHub) ignores working data in memory/ and run/. Your CV folder sits outside the project. Say **“Open the folder for the last task”** to find the input, draft, log and approved files.
-
-### 🛡️ What you handle yourself
-
-You sign in or verify your account, send messages and InMail, send connection requests, pay, change account settings and decide whether to share material. The assistant keeps your private recruiting data out of what goes to GitHub.
-
-On recruiting sites, the assistant spaces out actions to avoid sending requests in bursts, works during the hours you set, and stops if the site asks for verification. Defaults are 8 a.m.–8 p.m., up to 20 actions per hour and 60 profiles per day on each site. DuckDuckGo has a separate limit of 30 queries per hour. A site may still restrict your account. Check the site’s terms and decide whether to use automation there.
-
-## ❓ If something goes wrong
-
-- **The assistant does not recognize the project.** Find the folder containing AGENTS.md. Start a new chat in that local project and say “Read the project guide and ask me how I recruit.”
-- **It cannot see the JD or CV.** Say “Show me where I can select this file.” You can also paste the JD directly into chat.
-- **A file reader is missing.** Say “What do I need for this file? Show me where to click.” Reopen the app after installing it and ask the assistant to try again.
-- **Chrome cannot connect or the site asks for verification.** Open the correct tab and sign in or verify it yourself. Then say “I’ve verified it, start a new sourcing task.” [Chrome connection guide](https://agent-browser.dev/cdp-mode).
-- **You do not see the result.** Say “Show me the draft waiting for approval.” Once you’ve approved it, ask for the output/ folder.
-- **You want to see how it worked.** Say “Show me the log and the rules you’re using.” [Detailed recruiting workflow](HARNESS.md).
-
+[Hướng dẫn vận hành](HARNESS.md) · [Thiết kế và phép thử](docs/design.md) · [Giấy phép MIT](LICENSE)
