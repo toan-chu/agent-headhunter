@@ -20,13 +20,32 @@ Bootstrap chạy lặp, không phá skill người dùng và đặt đúng thư 
 
 ## Việc cần làm
 
-- [ ] Triển khai theo giao diện đã chốt.
-- [ ] Chạy phép thử phù hợp và ghi kết quả.
+- [x] Triển khai theo giao diện đã chốt.
+- [x] Chạy phép thử phù hợp và ghi kết quả.
 
 ## Báo cáo
 
-Đang thực hiện.
+MCP stdio với SDK Python chính thức 2.3.0 phục vụ sáu tool giới hạn theo thao tác ca. Bootstrap tạo thư mục khám phá trong dự án, bảo toàn tệp người dùng chỉnh và tệp thuộc skill khác. Cấu hình MCP được in riêng để người dùng đặt trong chính dự án theo ứng dụng đã chọn.
+
+Khi đã ráp mã, dùng:
+- `python -B -m engine.bootstrap codex` hoặc `python -B -m engine.bootstrap claude` để cài các tệp khám phá.
+- `python -m pip install -r requirements-mcp.txt` trong môi trường ảo của dự án để bật MCP.
+- `python -B -m engine.bootstrap codex --mcp-config` để in đoạn cấu hình cho `.codex/config.toml` của dự án đã tin cậy. Đổi đối số thành `claude` để in JSON cho `.mcp.json`.
+- `python -B -m unittest discover -s tests -p test_agent_integration.py` để kiểm phần tích hợp trên dây với SDK đã cài.
+
+Đã chạy trên Python 3.14.4 trong bản sao tạm có module danh mục skill và một ca giả, với MCP client và server thật qua stdio:
+
+~~~text
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 4.460s
+
+OK
+Mutation check: disabling the restricted-payload guard caused exactly one test failure.
+~~~
+
+Định dạng cấu hình lấy từ [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) và [Claude Code MCP](https://code.claude.com/docs/en/mcp). Phiên bản gói xác minh qua [PyPI](https://pypi.org/project/mcp/).
 
 ## Soát
 
-**CHƯA ĐO ĐƯỢC** trước khi triển khai.
+**ĐẠT** cho bootstrap và chuẩn MCP trên ca giả. Luồng ca nghiệp vụ thật và khám phá trong ứng dụng agent được kiểm sau ráp. Chưa có lệnh Claude Code trên máy thử.
