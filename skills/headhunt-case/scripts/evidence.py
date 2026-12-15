@@ -10,6 +10,7 @@ from zipfile import BadZipFile
 
 from engine.anonymize import anonymize
 from engine.file_reader import ToolMissing, read_document
+from engine.memory_io import screening_guidance
 from engine.run_skill import run_skill
 from engine.workspace import key
 
@@ -140,11 +141,16 @@ def build_shortlist(root: Path, case: dict, profiles: list[dict]) -> dict:
     """Prepare a review packet from the current criteria and ordered case profiles."""
     evidence = import_module("skills.candidate-match.scripts.evidence")
     card = case["scorecard"]
+    guidance = screening_guidance(root)
+    criteria = [
+        {**item, "terms": item["terms"] + guidance.get(item["label"].casefold(), [])}
+        for item in card["criteria"]
+    ]
     results = []
     for record in profiles:
         identifier, names = record["id"], record["names"]
         sources = [(doc["source"], list(evidence.experiences(doc["text"]))) for doc in record["documents"]]
-        assessments = [_assess(item, sources, names, evidence) for item in card["criteria"]]
+        assessments = [_assess(item, sources, names, evidence) for item in criteria]
         verified = [row["criterion"] for row in assessments if row["status"] == "Có bằng chứng"]
         if case["language"] == "en":
             reason = f"I noticed relevant experience with {verified[0]}." if verified else "I'd like to learn about your experience."

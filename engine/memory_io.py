@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from . import cli
 from .replies import NOT_CLEAR, affirms
-from .workspace import atomic_output, workspace_lock
+from .workspace import atomic_output, private_path, workspace_lock
 
 
 SOURCES = ("user-xác-nhận", "agent-suy-ra", "tự-học", "community")
@@ -58,6 +58,23 @@ def confirmed_notes(path):
                 record = {"text": fields[2]}
             if isinstance(record, dict) and record.get("superseded") is not True:
                 yield record
+
+
+def screening_guidance(root: Path) -> dict[str, list[str]]:
+    """Read the current confirmed evidence terms by screening criterion."""
+    path = private_path(root, "memory", "me", "screening.md")
+    accepted = {}
+    for record in confirmed_notes(path):
+        try:
+            known = json.loads(record.get("text", ""))
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(known, dict) or not isinstance(known.get("criterion"), str):
+            continue
+        terms = known.get("terms", [])
+        if isinstance(terms, list) and all(isinstance(term, str) and term.strip() for term in terms):
+            accepted[known["criterion"].casefold()] = terms
+    return accepted
 
 
 def _write_markdown(path, text):

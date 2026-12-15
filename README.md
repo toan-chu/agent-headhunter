@@ -1,6 +1,6 @@
 # agent-headhunter v0.2.0
 
-![MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![Agent Skills](https://img.shields.io/badge/Agent%20Skills-%2B%20MCP-404cbe) ![Kiểm trên Windows](https://img.shields.io/badge/%C4%91%C3%A3%20ki%E1%BB%83m-Windows-176d9e) ![79 phép thử đạt](https://img.shields.io/badge/ph%C3%A9p%20th%E1%BB%AD-79%20%C4%91%E1%BA%A1t-brightgreen)
+![MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![Agent Skills](https://img.shields.io/badge/Agent%20Skills-%2B%20MCP-404cbe) ![Kiểm trên Windows](https://img.shields.io/badge/%C4%91%C3%A3%20ki%E1%BB%83m-Windows-176d9e) ![80 phép thử đạt](https://img.shields.io/badge/ph%C3%A9p%20th%E1%BB%AD-80%20%C4%91%E1%BA%A1t-brightgreen)
 
 > **Trợ lý giúp headhunter xử lý ca tuyển, từ mô tả công việc đến danh sách ứng viên để duyệt.**
 > Bạn đưa mô tả công việc và nguồn hồ sơ → agent lập tiêu chí, đối chiếu hồ sơ, soạn nháp → bạn xem kết quả và làm tiếp bằng mã ca.
