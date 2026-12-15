@@ -1,33 +1,9 @@
 """Assess and rank CVs against confirmed criteria using direct work evidence."""
 
-import json
-
+from engine.memory_io import screening_guidance
 from engine.workspace import key, private_path, read_json
 
 from .evidence import MET, UNCLEAR, UNMET, assess, experiences
-
-
-def _guidance(root):
-    path = private_path(root, "memory", "me", "screening.md")
-    if not path.is_file():
-        return {}
-    accepted = {}
-    for row in path.read_text(encoding="utf-8").splitlines():
-        fields = row.split(" | ", 2)
-        if len(fields) != 3 or fields[1] != "user-xác-nhận":
-            continue
-        try:
-            record = json.loads(fields[2])
-            if not isinstance(record, dict):
-                continue
-            known = json.loads(record.get("text", ""))
-        except (TypeError, ValueError):
-            continue
-        if isinstance(known, dict) and isinstance(known.get("criterion"), str):
-            synonyms = known.get("terms", [])
-            if isinstance(synonyms, list) and all(isinstance(item, str) and item.strip() for item in synonyms):
-                accepted[known["criterion"].casefold()] = synonyms
-    return accepted
 
 
 def _evaluate(data, scorecard, guidance, root):
@@ -72,7 +48,7 @@ def run(data, root):
         raise ValueError("Cần xác nhận bảng tiêu chí của job trước khi chấm.")
     if not (scorecard.get("business_context") and scorecard.get("confirmation")):
         raise ValueError("Bảng tiêu chí cũ cần bổ sung bối cảnh và xác nhận lại trước khi chấm.")
-    guidance = _guidance(root)
+    guidance = screening_guidance(root)
     if "candidates" not in data:
         return _evaluate(data, scorecard, guidance, root)
     candidates = data["candidates"]

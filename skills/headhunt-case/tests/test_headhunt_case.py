@@ -1,9 +1,11 @@
 from importlib import import_module
+import json
 from pathlib import Path
 import unittest
 
 from engine.case import dispatch
-from tests.skill_fixture import SkillFixture
+from engine.memory_io import append_note
+from tests.skill_fixture import SkillFixture, intake_approval
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -81,6 +83,27 @@ class HeadhuntCaseTests(SkillFixture):
         contextual = self.step("intake", context={"actual_work": "Đối soát hàng trong WMS."})
         self.assertEqual(contextual["criteria_version"], 3)
         self.assertEqual([row["label"] for row in contextual["scorecard"]["criteria"]], ["WMS"])
+
+    def test_stockflow_uses_the_same_confirmed_guidance_for_matching_and_shortlist(self):
+        jd = "Warehouse lead\nRequirements:\n- WMS\n- Warehouse safety"
+        cv = "Warehouse supervisor at ExampleCo, 2021-2025.\nOperated StockFlow to manage shipments."
+        memory = self.root / "memory"
+        append_note(memory, "me/screening.md", json.dumps({"criterion": "WMS", "terms": ["StockFlow"]}),
+                    source="user-xác-nhận")
+        append_note(memory, "me/screening.md", json.dumps({"criterion": "Warehouse safety", "terms": ["StockFlow"]}),
+                    source="agent-suy-ra")
+
+        self.invoke("jd-intake", job="stockflow", jd=jd, **intake_approval())
+        matching = self.invoke("candidate-match", job="stockflow", text=cv)["criteria"]
+        self.assertEqual([row["status"] for row in matching], ["Đạt", "Chưa đủ bằng chứng"])
+
+        started = dispatch(self.root, "start", {"jd": jd, "job": "stockflow"})
+        self.case_id = started["run"]
+        self.approve("criteria", started["criteria_version"])
+        self.step("add_profiles", profiles=[{"id": "cv-mau", "text": cv}])
+        shortlist = self.step("prepare")["draft"]["profiles"][0]["assessment"]
+        self.assertEqual([row["status"] for row in shortlist], ["Có bằng chứng", "Còn thiếu"])
+        self.assertEqual(shortlist[0]["evidence"][0]["quote"], matching[0]["evidence"])
 
     def test_personal_filters_are_flagged_outside_the_evidence_scorecard(self):
         self.start()
